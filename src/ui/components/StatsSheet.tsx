@@ -27,14 +27,15 @@ export function StatsSheet({ state, records, onClose }: StatsSheetProps) {
               <span className="hud-value">{state.stats.totalWordsFound}</span>
             </div>
             <div className="hud-card">
-              <span className="hud-label">5-Letter ★</span>
-              <span className="hud-value hud-value--shifts">{state.stats.fiveLetterWords}</span>
+              <span className="hud-label">2× Gold</span>
+              <span className="hud-value hud-value--shifts">{state.stats.goldWordsFound}</span>
             </div>
           </div>
-          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
             <span>Shifts: <strong>{state.shiftsMade}</strong></span>
-            <span>Unique: <strong>{state.stats.uniqueWordsCount}</strong></span>
+            <span>5-Letter: <strong>{state.stats.fiveLetterWords}</strong></span>
             <span>Crosses: <strong>{state.stats.crossWordsFound}</strong></span>
+            <span>Best word: <strong>+{state.stats.bestSingleClaim}</strong></span>
           </div>
         </section>
 
@@ -60,8 +61,8 @@ export function StatsSheet({ state, records, onClose }: StatsSheetProps) {
               <span className="hud-value">{records.bestDailyScore}</span>
             </div>
             <div className="hud-card">
-              <span className="hud-label">Crosses ★</span>
-              <span className="hud-value">{records.totalCrossWordsEver}</span>
+              <span className="hud-label">Best Claim</span>
+              <span className="hud-value">+{records.bestSingleClaimEver}</span>
             </div>
           </div>
         </section>

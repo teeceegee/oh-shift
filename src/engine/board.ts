@@ -1,20 +1,22 @@
-import { BOARD_SIZE, DEFAULT_ECONOMY } from './config';
+import { BOARD_SIZE, DEFAULT_ECONOMY, getLetterValue } from './config';
 import type { CompactDictionary } from './dictionary';
 import type { Coord, EconomyConfig, MinMatchLength, ShiftOp, WordMatch } from './types';
 
-export function cloneBoard(board: readonly (readonly string[])[]): string[][] {
-  return board.map((row) => row.slice());
+export function cloneGrid<T>(grid: readonly (readonly T[])[]): T[][] {
+  return grid.map((row) => row.slice());
 }
 
+export const cloneBoard = cloneGrid<string>;
+
 /**
- * Applies a single-step cyclic wraparound shift to a row or column.
+ * Applies a single-step cyclic wraparound shift to a 5x5 grid (letters or gold flags).
  * Example: [S, T, A, R, E] shifted right -> [E, S, T, A, R].
  */
-export function applyShift(board: readonly (readonly string[])[], op: ShiftOp): string[][] {
+export function applyShift<T>(grid: readonly (readonly T[])[], op: ShiftOp): T[][] {
   if (op.index < 0 || op.index >= BOARD_SIZE) {
     throw new Error(`Shift index out of bounds: ${op.index}`);
   }
-  const next = cloneBoard(board);
+  const next = cloneGrid(grid);
 
   if (op.axis === 'row') {
     const row = next[op.index];
@@ -61,27 +63,64 @@ export function invertShift(op: ShiftOp): ShiftOp {
   };
 }
 
-function scoreForLength(len: number, config: EconomyConfig): number {
-  if (len >= 5) return config.scoreFiveLetter;
-  if (len === 4) return config.scoreFourLetter;
-  return config.scoreThreeLetter;
+function lengthMultiplierFor(len: number, config: EconomyConfig): number {
+  if (len >= 5) return config.multFiveLetter;
+  if (len === 4) return config.multFourLetter;
+  return config.multThreeLetter;
+}
+
+function isValidDictionaryWord(word: string, dict: CompactDictionary): boolean {
+  // Keep 3-letter matches restricted to recognisable everyday UK words (SCOWL 10-40)
+  // so obscure 3-letter Scrabble codes cannot be blind-farmed; allow full UK list for 4 & 5 letters.
+  if (word.length === 3) {
+    return dict.isTargetWord(word);
+  }
+  return dict.hasWord(word);
+}
+
+function buildWordMatch(
+  word: string,
+  axis: 'horizontal' | 'vertical',
+  coords: Coord[],
+  goldTiles: readonly (readonly boolean[])[] | undefined,
+  config: EconomyConfig,
+): WordMatch {
+  let letterSum = 0;
+  for (let i = 0; i < word.length; i++) {
+    letterSum += getLetterValue(word[i]);
+  }
+  const lengthMultiplier = lengthMultiplierFor(word.length, config);
+  const goldBonus = Boolean(goldTiles && coords.some((c) => goldTiles[c.row]?.[c.col]));
+  const baseScore = letterSum * lengthMultiplier;
+  const score = goldBonus ? baseScore * config.goldMultiplier : baseScore;
+
+  return {
+    word,
+    axis,
+    coords,
+    letterSum,
+    lengthMultiplier,
+    goldBonus,
+    score,
+  };
 }
 
 /**
  * Finds the longest valid horizontal (left -> right) and/or vertical (top -> bottom)
  * UK English word starting at the tapped tile `coord`.
- * Checks against the full 76,524-word UK English dictionary so any deliberate word
- * the player spots is accepted.
+ * Skips any slice containing an empty cell (`''`) during Daily Final Sweep.
  */
 export function findMatchesStartingAt(
   board: readonly (readonly string[])[],
   coord: Coord,
   dict: CompactDictionary,
-  minMatchLength: MinMatchLength = 3,
+  minMatchLength: MinMatchLength = 4,
   config: EconomyConfig = DEFAULT_ECONOMY,
+  goldTiles?: readonly (readonly boolean[])[],
 ): WordMatch[] {
   const { row, col } = coord;
   if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) return [];
+  if (!board[row]?.[col]) return [];
 
   const matches: WordMatch[] = [];
 
@@ -89,18 +128,19 @@ export function findMatchesStartingAt(
   const maxHoriz = BOARD_SIZE - col;
   for (let len = maxHoriz; len >= minMatchLength; len--) {
     let word = '';
+    let hasBlank = false;
     const coords: Coord[] = [];
     for (let dc = 0; dc < len; dc++) {
-      word += board[row][col + dc];
+      const ch = board[row][col + dc];
+      if (!ch) {
+        hasBlank = true;
+        break;
+      }
+      word += ch;
       coords.push({ row, col: col + dc });
     }
-    if (dict.hasWord(word)) {
-      matches.push({
-        word,
-        axis: 'horizontal',
-        coords,
-        score: scoreForLength(len, config),
-      });
+    if (!hasBlank && isValidDictionaryWord(word, dict)) {
+      matches.push(buildWordMatch(word, 'horizontal', coords, goldTiles, config));
       break;
     }
   }
@@ -109,18 +149,19 @@ export function findMatchesStartingAt(
   const maxVert = BOARD_SIZE - row;
   for (let len = maxVert; len >= minMatchLength; len--) {
     let word = '';
+    let hasBlank = false;
     const coords: Coord[] = [];
     for (let dr = 0; dr < len; dr++) {
-      word += board[row + dr][col];
+      const ch = board[row + dr][col];
+      if (!ch) {
+        hasBlank = true;
+        break;
+      }
+      word += ch;
       coords.push({ row: row + dr, col });
     }
-    if (dict.hasWord(word)) {
-      matches.push({
-        word,
-        axis: 'vertical',
-        coords,
-        score: scoreForLength(len, config),
-      });
+    if (!hasBlank && isValidDictionaryWord(word, dict)) {
+      matches.push(buildWordMatch(word, 'vertical', coords, goldTiles, config));
       break;
     }
   }

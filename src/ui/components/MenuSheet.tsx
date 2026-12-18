@@ -104,7 +104,7 @@ export function MenuSheet({
                 className={minLen === len ? 'btn-primary' : 'btn-secondary'}
                 onClick={() => setMinLen(len)}
               >
-                {len === 5 ? '5 Only' : `${len}+ Letters`}
+                {len === 3 ? '3+ Casual' : len === 4 ? '4+ Standard' : '5 Only'}
               </button>
             ))}
           </div>
@@ -151,7 +151,7 @@ export function MenuSheet({
             <span>Travel Save Backup</span>
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-            Auto-saves to IndexedDB after every move. Export an <code>OS4:</code> Save Code to
+            Auto-saves to IndexedDB after every move. Export an <code>OS5:</code> Save Code to
             transfer between iPhone and iPad.
           </div>
 
@@ -169,7 +169,7 @@ export function MenuSheet({
               type="text"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder="Paste OS4:... Save Code"
+              placeholder="Paste OS5:... Save Code"
               aria-label="Paste Save Code to import"
               style={{
                 flex: 1,

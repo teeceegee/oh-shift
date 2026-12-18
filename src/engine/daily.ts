@@ -13,7 +13,7 @@ export function getLocalDateKey(date: Date = new Date()): string {
 export function createDailyGame(
   dateKey: string,
   dict: CompactDictionary,
-  minMatchLength: MinMatchLength = 3,
+  minMatchLength: MinMatchLength = 4,
 ): GameState {
   return createNewGame({
     seed: `daily-${dateKey}`,
@@ -28,7 +28,7 @@ export function formatDailyShareSummary(state: GameState): string {
   const dateLabel = state.seed.replace(/^daily-/, '');
   return [
     `Oh! Shift Daily · ${dateLabel}`,
-    `Score: ${state.score} in ${state.shiftsMade}/${DEFAULT_ECONOMY.dailyShiftLimit} shifts`,
-    `Words: ${state.stats.totalWordsFound} (${state.stats.fiveLetterWords} five-letter · Crosses: ${state.stats.crossWordsFound})`,
+    `Score: ${state.score} (${state.shiftsMade}/${DEFAULT_ECONOMY.dailyShiftLimit} shifts)`,
+    `Words: ${state.stats.totalWordsFound} · 5-Letter: ${state.stats.fiveLetterWords} · 2× Gold: ${state.stats.goldWordsFound} · Crosses: ${state.stats.crossWordsFound}`,
   ].join('\n');
 }

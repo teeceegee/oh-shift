@@ -82,7 +82,8 @@ function main() {
   mkdirSync(OUT_DIR, { recursive: true });
 
   const boardWords = collectWords(BOARD_TIERS, 3, 16);
-  const targetWords = collectWords(TARGET_TIERS, 4, 7);
+  // Common everyday UK words (lengths 3..7) — used to keep 3-letter claims clean of obscure jargon
+  const targetWords = collectWords(TARGET_TIERS, 3, 7);
 
   // Guarantee every target word is also present in the board dictionary
   const boardSet = new Set(boardWords);

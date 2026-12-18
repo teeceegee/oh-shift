@@ -7,6 +7,7 @@ import {
   dispatchAction,
   formatDailyShareSummary,
   getLocalDateKey,
+  invertShift,
 } from './engine';
 import type { Coord, GameState, MinMatchLength, ShiftOp } from './engine';
 import {
@@ -17,7 +18,12 @@ import {
   saveGameState,
   type LifetimeRecords,
 } from './storage/db';
-import { BoardGrid } from './ui/components/BoardGrid';
+import { playMissThud, playShiftTick, playWordChime } from './ui/audio';
+import {
+  BoardGrid,
+  type FloatingScorePopup,
+  type ShiftAnimState,
+} from './ui/components/BoardGrid';
 import { HistorySheet } from './ui/components/HistorySheet';
 import { MenuSheet } from './ui/components/MenuSheet';
 import { PwaUpdateBanner } from './ui/components/PwaUpdateBanner';
@@ -50,17 +56,23 @@ export function App() {
   const todayKey = useMemo(() => getLocalDateKey(), []);
 
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
   const [state, setState] = useState<GameState>(() =>
-    createNewGame({ seed: 'oh-shift-v4', mode: 'solo', minMatchLength: 3, dict }),
+    createNewGame({ seed: 'oh-shift-v5', mode: 'solo', minMatchLength: 4, dict }),
   );
   const [records, setRecords] = useState<LifetimeRecords>(createEmptyRecords);
   const [hydrated, setHydrated] = useState(false);
 
   const [displayBoard, setDisplayBoard] = useState<string[][] | null>(null);
+  const [displayGold, setDisplayGold] = useState<boolean[][] | null>(null);
   const [flashingCoords, setFlashingCoords] = useState<Coord[]>([]);
   const [freshCoords, setFreshCoords] = useState<Coord[]>([]);
+  const [shakingCoord, setShakingCoord] = useState<Coord | null>(null);
+  const [shiftAnim, setShiftAnim] = useState<ShiftAnimState | null>(null);
+  const [floatingPopup, setFloatingPopup] = useState<FloatingScorePopup | null>(null);
   const [animating, setAnimating] = useState(false);
   const animTokenRef = useRef(0);
+  const animSeqRef = useRef(0);
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -100,8 +112,12 @@ export function App() {
   const resetAnimation = () => {
     animTokenRef.current += 1;
     setDisplayBoard(null);
+    setDisplayGold(null);
     setFlashingCoords([]);
     setFreshCoords([]);
+    setShakingCoord(null);
+    setShiftAnim(null);
+    setFloatingPopup(null);
     setAnimating(false);
   };
 
@@ -112,6 +128,10 @@ export function App() {
       setToast({ text: res.error, tone: 'error' });
       return;
     }
+    playShiftTick(soundEnabled);
+    animSeqRef.current += 1;
+    setShiftAnim({ op, seq: animSeqRef.current });
+    setShakingCoord(null);
     setState(res.state);
     persistState(res.state);
   };
@@ -119,60 +139,119 @@ export function App() {
   const handleClaimAt = async (coord: Coord) => {
     if (animating) return;
     const res = dispatchAction(state, { type: 'CLAIM_AT', coord }, dict);
+
     if (res.error || !res.flash) {
-      setToast({ text: res.error ?? 'No valid word starts here', tone: 'error' });
+      if (res.missedCoord) {
+        playMissThud(soundEnabled);
+        setShiftAnim(null);
+        setShakingCoord(res.missedCoord);
+        setState(res.state);
+        persistState(res.state);
+        window.setTimeout(() => {
+          setShakingCoord((prev) =>
+            prev?.row === res.missedCoord?.row && prev?.col === res.missedCoord?.col ? null : prev,
+          );
+        }, 280);
+      }
+      if (res.error) {
+        setToast({ text: res.error, tone: 'error' });
+      }
       return;
     }
 
     const myToken = ++animTokenRef.current;
+    const seq = ++animSeqRef.current;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const flashMs = reducedMotion ? 160 : 480;
     const popMs = reducedMotion ? 80 : 210;
 
     setAnimating(true);
+    setShiftAnim(null);
+    setShakingCoord(null);
+
+    const isHighBonus = res.flash.crossBonus || res.flash.goldTriggered;
+    playWordChime(soundEnabled, isHighBonus);
 
     const wordsLabel = res.flash.matches.map((m) => m.word).join(' + ');
-    const crossTag = res.flash.crossBonus ? ' · ★ Cross Bonus!' : '';
+    const tags = [
+      res.flash.goldTriggered ? '2× Gold!' : '',
+      res.flash.crossBonus ? '★ Cross!' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
     setToast({
-      text: `${wordsLabel} (+${res.flash.stepScore} pts${crossTag})`,
+      text: `${wordsLabel} (+${res.flash.stepScore} pts${tags ? ` · ${tags}` : ''})`,
       tone: 'bonus',
+    });
+
+    setFloatingPopup({
+      coord,
+      label: `+${res.flash.stepScore} ${wordsLabel}${res.flash.goldTriggered ? ' 2×' : ''}`,
+      gold: res.flash.goldTriggered,
+      seq,
     });
 
     // 1. Flash matched tiles
     setFreshCoords([]);
     setDisplayBoard(res.flash.boardBeforeReplace);
+    setDisplayGold(res.flash.goldBeforeReplace);
     setFlashingCoords(res.flash.matchedCoords);
     await sleep(flashMs);
     if (animTokenRef.current !== myToken) return;
 
-    // 2. Replace with fresh seeded letters
+    // 2. Replace with fresh board-aware letters (or blank slots in Daily Final Sweep)
     setFlashingCoords([]);
     setDisplayBoard(res.flash.boardAfterReplace);
+    setDisplayGold(res.flash.goldAfterReplace);
     setFreshCoords(res.flash.matchedCoords);
     await sleep(popMs);
     if (animTokenRef.current !== myToken) return;
 
     setDisplayBoard(null);
+    setDisplayGold(null);
     setFlashingCoords([]);
     setFreshCoords([]);
     setAnimating(false);
     setState(res.state);
     persistState(res.state);
+
+    window.setTimeout(() => {
+      setFloatingPopup((prev) => (prev?.seq === seq ? null : prev));
+    }, 300);
   };
 
   const handleUndo = () => {
-    if (animating) return;
+    if (animating || state.undoStack.length === 0) return;
+    const lastOp = state.undoStack[state.undoStack.length - 1];
     const res = dispatchAction(state, { type: 'UNDO_SHIFT' }, dict);
     if (res.error) return;
+    playShiftTick(soundEnabled);
+    animSeqRef.current += 1;
+    setShiftAnim({ op: invertShift(lastOp), seq: animSeqRef.current });
     setState(res.state);
     persistState(res.state);
+  };
+
+  const handleResetShifts = () => {
+    if (animating || state.undoStack.length === 0) return;
+    const res = dispatchAction(state, { type: 'RESET_SHIFTS' }, dict);
+    if (res.error) return;
+    playShiftTick(soundEnabled);
+    setShiftAnim(null);
+    setState(res.state);
+    persistState(res.state);
+    setToast({
+      text: `Rewound ${state.undoStack.length} uncommitted shifts (+${state.undoStack.length} pts refunded)`,
+      tone: 'info',
+    });
   };
 
   const handleSwitchMode = async (mode: 'solo' | 'daily') => {
     resetAnimation();
     if (mode === 'daily') {
       const savedDaily = await loadGameState(`daily:${todayKey}`);
-      const next = savedDaily ?? createDailyGame(todayKey, dict, 3);
+      const next = savedDaily ?? createDailyGame(todayKey, dict, 4);
       setState(next);
       void saveGameState(next);
       setToast({
@@ -182,7 +261,7 @@ export function App() {
     } else {
       const savedSolo = await loadGameState('solo');
       const next =
-        savedSolo ?? createNewGame({ seed: makeRandomSeed(), mode: 'solo', minMatchLength: 3, dict });
+        savedSolo ?? createNewGame({ seed: makeRandomSeed(), mode: 'solo', minMatchLength: 4, dict });
       setState(next);
       void saveGameState(next);
       setToast({ text: 'Resumed Endless Board', tone: 'info' });
@@ -223,6 +302,7 @@ export function App() {
   };
 
   const activeBoard = displayBoard ?? state.board;
+  const activeGold = displayGold ?? state.goldTiles;
   const shiftsRemaining =
     state.mode === 'daily'
       ? Math.max(0, DEFAULT_ECONOMY.dailyShiftLimit - state.shiftsMade)
@@ -279,6 +359,16 @@ export function App() {
           <button
             type="button"
             className="icon-btn"
+            onClick={() => setSoundEnabled((s) => !s)}
+            aria-label={soundEnabled ? 'Mute sound effects' : 'Enable tactile sound effects'}
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? 'Sound On' : 'Sound Off'}
+          >
+            {soundEnabled ? '🔊' : '🔇'}
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
             onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
           >
@@ -312,15 +402,15 @@ export function App() {
         )}
       </section>
 
-      {/* Daily Challenge Complete Banner */}
+      {/* Daily Challenge Final Sweep Banner */}
       {state.dailyComplete && (
         <section className="phase-complete-card" aria-label="Daily challenge summary">
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>
-              Daily Shifts Complete! — {state.score} pts
+              Final Sweep! — {state.score} pts
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-              You can still tap any remaining words on the board before sharing!
+              Tap any remaining words on the board (cleared tiles won’t respawn), then share!
             </div>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -341,18 +431,22 @@ export function App() {
       {/* Main Responsive Play Area */}
       <main className="play-layout">
         <div className="board-column">
-          {/* 5x5 Tactile Grid: Edge Arrows Shift, Tap First Letter to Claim */}
+          {/* 5x5 Tactile Grid: Edge Arrows or Swipe to Shift, Tap First Letter to Claim */}
           <BoardGrid
             board={activeBoard}
+            goldTiles={activeGold}
             flashingCoords={flashingCoords}
             freshCoords={freshCoords}
+            shakingCoord={shakingCoord}
+            shiftAnim={shiftAnim}
+            floatingPopup={floatingPopup}
             shiftsDisabled={animating || state.dailyComplete}
             tilesDisabled={animating}
             onShift={handleShift}
             onClaimAt={(coord) => void handleClaimAt(coord)}
           />
 
-          {/* Compact Status & Undo Strip */}
+          {/* Compact Status & Multi-Step Undo / Reset Strip */}
           <div className="action-strip">
             <div style={{ flex: 1 }}>
               {toast ? (
@@ -371,15 +465,22 @@ export function App() {
                 </div>
               ) : (
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  Shift with arrows, then tap the <strong>first letter</strong> of any → or ↓ word
+                  Shift with arrows or swipe · tap <strong>first letter</strong> of any → or ↓ word
                 </span>
               )}
             </div>
 
-            {state.lastShiftUndoable && !animating && (
-              <button type="button" className="undo-btn" onClick={handleUndo}>
-                ↶ Undo
-              </button>
+            {state.undoStack.length > 0 && !animating && (
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <button type="button" className="undo-btn" onClick={handleUndo}>
+                  ↶ Undo ({state.undoStack.length})
+                </button>
+                {state.undoStack.length >= 2 && (
+                  <button type="button" className="undo-btn" onClick={handleResetShifts}>
+                    Reset
+                  </button>
+                )}
+              </div>
             )}
           </div>
 

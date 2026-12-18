@@ -1,13 +1,13 @@
 import {
   applyShift,
-  cloneBoard,
+  cloneGrid,
   collectUniqueCoords,
   findMatchesStartingAt,
   invertShift,
 } from './board';
 import { DEFAULT_ECONOMY, SCHEMA_VERSION } from './config';
 import type { CompactDictionary } from './dictionary';
-import { drawReplacementLetter, generateStartingBoard } from './generator';
+import { applyBoardAwareReplacements, generateStartingBoard } from './generator';
 import type {
   DispatchResult,
   EconomyConfig,
@@ -32,18 +32,21 @@ export interface CreateGameOptions {
 function createInitialStats(): RunStats {
   return {
     shiftsMade: 0,
+    missedTaps: 0,
     totalWordsFound: 0,
     uniqueWordsCount: 0,
     fiveLetterWords: 0,
     crossWordsFound: 0,
+    goldWordsFound: 0,
+    bestSingleClaim: 0,
     longestWord: '',
   };
 }
 
 export function createNewGame(options: CreateGameOptions): GameState {
   const mode = options.mode ?? 'solo';
-  const minMatchLength = options.minMatchLength ?? 3;
-  const board = generateStartingBoard(options.seed);
+  const minMatchLength = options.minMatchLength ?? 4;
+  const { board, goldTiles } = generateStartingBoard(options.seed);
 
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -53,11 +56,12 @@ export function createNewGame(options: CreateGameOptions): GameState {
     mode,
     minMatchLength,
     board,
+    goldTiles,
     score: 0,
     shiftsMade: 0,
     tileDrawCursor: 0,
     savedWords: [],
-    lastShiftUndoable: null,
+    undoStack: [],
     dailyComplete: false,
     stats: createInitialStats(),
     updatedAt: options.nowIso ?? new Date().toISOString(),
@@ -76,9 +80,14 @@ export function dispatchAction(
   switch (action.type) {
     case 'SHIFT': {
       if (state.dailyComplete) {
-        return { state, flash: null, error: 'Daily 25-shift limit reached — claim any words left on the board!' };
+        return {
+          state,
+          flash: null,
+          error: 'Daily 25-shift limit reached — claim any remaining words on the board!',
+        };
       }
       const nextBoard = applyShift(state.board, action.op);
+      const nextGold = applyShift(state.goldTiles, action.op);
       const nextShiftNumber = state.shiftsMade + 1;
       const dailyComplete =
         state.mode === 'daily' && nextShiftNumber >= config.dailyShiftLimit;
@@ -87,9 +96,10 @@ export function dispatchAction(
         state: {
           ...state,
           board: nextBoard,
+          goldTiles: nextGold,
           score: state.score - config.shiftCost,
           shiftsMade: nextShiftNumber,
-          lastShiftUndoable: action.op,
+          undoStack: [...state.undoStack, action.op],
           dailyComplete,
           stats: {
             ...state.stats,
@@ -102,35 +112,55 @@ export function dispatchAction(
     }
 
     case 'CLAIM_AT': {
+      const ch = state.board[action.coord.row]?.[action.coord.col] ?? '';
+      // Clicking an already-cleared blank tile in Daily Final Sweep is a harmless no-op
+      if (!ch) {
+        return { state, flash: null };
+      }
+
       const matches = findMatchesStartingAt(
         state.board,
         action.coord,
         dict,
         state.minMatchLength,
         config,
+        state.goldTiles,
       );
 
       if (matches.length === 0) {
-        const ch = state.board[action.coord.row]?.[action.coord.col] ?? '?';
+        const nextScore = state.score - config.missPenalty;
         return {
-          state,
+          state: {
+            ...state,
+            score: nextScore,
+            stats: {
+              ...state.stats,
+              missedTaps: state.stats.missedTaps + 1,
+            },
+            updatedAt: timestamp,
+          },
           flash: null,
-          error: `No ${state.minMatchLength}+ letter horizontal or vertical word starts at "${ch}"`,
+          missedCoord: action.coord,
+          error: `No ${state.minMatchLength}+ letter → or ↓ word starts at "${ch}" (−${config.missPenalty} pt)`,
         };
       }
 
       const matchedCoords = collectUniqueCoords(matches);
-      const boardBeforeReplace = cloneBoard(state.board);
-      const boardAfterReplace = cloneBoard(state.board);
-      let cursor = state.tileDrawCursor;
+      const boardBeforeReplace = cloneGrid(state.board);
+      const goldBeforeReplace = cloneGrid(state.goldTiles);
+      const finalSweepNoRespawn = state.mode === 'daily' && state.dailyComplete;
 
-      for (const coord of matchedCoords) {
-        cursor += 1;
-        const prev = boardBeforeReplace[coord.row][coord.col];
-        boardAfterReplace[coord.row][coord.col] = drawReplacementLetter(state.seed, cursor, prev);
-      }
+      const { boardAfter, goldAfter, nextCursor } = applyBoardAwareReplacements(
+        boardBeforeReplace,
+        goldBeforeReplace,
+        matchedCoords,
+        state.seed,
+        state.tileDrawCursor,
+        finalSweepNoRespawn,
+      );
 
       const crossBonus = matches.length >= 2;
+      const goldTriggered = matches.some((m) => m.goldBonus);
       let stepScore = crossBonus ? config.crossWordBonus : 0;
       const newRecords: SavedWordRecord[] = [];
 
@@ -138,11 +168,12 @@ export function dispatchAction(
         const m = matches[i];
         stepScore += m.score;
         newRecords.push({
-          id: `c${cursor}-${i}-${m.word}`,
+          id: `c${nextCursor}-${state.savedWords.length + i}-${m.word}`,
           word: m.word,
           axis: m.axis,
           score: m.score,
           crossBonus,
+          goldBonus: m.goldBonus,
           shiftNumber: state.shiftsMade,
         });
       }
@@ -151,34 +182,42 @@ export function dispatchAction(
       const uniqueSet = new Set(allSaved.map((w) => w.word));
       let longest = state.stats.longestWord;
       let fiveCount = state.stats.fiveLetterWords;
+      let goldCount = state.stats.goldWordsFound;
       for (const w of newRecords) {
         if (w.word.length > longest.length) longest = w.word;
         if (w.word.length === 5) fiveCount += 1;
+        if (w.goldBonus) goldCount += 1;
       }
 
       const flash: FlashStep = {
         matches,
         matchedCoords,
         boardBeforeReplace,
-        boardAfterReplace,
+        boardAfterReplace: boardAfter,
+        goldBeforeReplace,
+        goldAfterReplace: goldAfter,
         stepScore,
         crossBonus,
+        goldTriggered,
       };
 
       return {
         state: {
           ...state,
-          board: boardAfterReplace,
+          board: boardAfter,
+          goldTiles: goldAfter,
           score: state.score + stepScore,
-          tileDrawCursor: cursor,
+          tileDrawCursor: nextCursor,
           savedWords: allSaved,
-          lastShiftUndoable: null,
+          undoStack: [], // Word claim commits all prior shifts
           stats: {
-            shiftsMade: state.shiftsMade,
+            ...state.stats,
             totalWordsFound: allSaved.length,
             uniqueWordsCount: uniqueSet.size,
             fiveLetterWords: fiveCount,
             crossWordsFound: state.stats.crossWordsFound + (crossBonus ? 1 : 0),
+            goldWordsFound: goldCount,
+            bestSingleClaim: Math.max(state.stats.bestSingleClaim, stepScore),
             longestWord: longest,
           },
           updatedAt: timestamp,
@@ -188,19 +227,53 @@ export function dispatchAction(
     }
 
     case 'UNDO_SHIFT': {
-      if (!state.lastShiftUndoable) {
+      if (state.undoStack.length === 0) {
         return { state, flash: null, error: 'Nothing to undo' };
       }
-      const revertedBoard = applyShift(state.board, invertShift(state.lastShiftUndoable));
+      const lastOp = state.undoStack[state.undoStack.length - 1];
+      const inv = invertShift(lastOp);
+      const revertedBoard = applyShift(state.board, inv);
+      const revertedGold = applyShift(state.goldTiles, inv);
       const nextShifts = Math.max(0, state.shiftsMade - 1);
 
       return {
         state: {
           ...state,
           board: revertedBoard,
+          goldTiles: revertedGold,
           score: state.score + config.shiftCost,
           shiftsMade: nextShifts,
-          lastShiftUndoable: null,
+          undoStack: state.undoStack.slice(0, -1),
+          dailyComplete: false,
+          stats: { ...state.stats, shiftsMade: nextShifts },
+          updatedAt: timestamp,
+        },
+        flash: null,
+      };
+    }
+
+    case 'RESET_SHIFTS': {
+      const count = state.undoStack.length;
+      if (count === 0) {
+        return { state, flash: null, error: 'Nothing to reset' };
+      }
+      let revertedBoard = cloneGrid(state.board);
+      let revertedGold = cloneGrid(state.goldTiles);
+      for (let i = count - 1; i >= 0; i--) {
+        const inv = invertShift(state.undoStack[i]);
+        revertedBoard = applyShift(revertedBoard, inv);
+        revertedGold = applyShift(revertedGold, inv);
+      }
+      const nextShifts = Math.max(0, state.shiftsMade - count);
+
+      return {
+        state: {
+          ...state,
+          board: revertedBoard,
+          goldTiles: revertedGold,
+          score: state.score + count * config.shiftCost,
+          shiftsMade: nextShifts,
+          undoStack: [],
           dailyComplete: false,
           stats: { ...state.stats, shiftsMade: nextShifts },
           updatedAt: timestamp,

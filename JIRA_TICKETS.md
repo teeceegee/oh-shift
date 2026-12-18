@@ -1,7 +1,7 @@
 # Echopost Master Jira Tickets Registry
 
 * **Instance**: `https://echopost.atlassian.net`
-* **Last Synchronized**: `2026-11-25 18:01:59`
+* **Last Synchronized**: `2026-12-18 19:51:08`
 * **Sync Command**: `jira sync-map` (automatically updated on `create-issue`, `update-issue`, and `transition-issue`)
 
 ---
@@ -29,7 +29,7 @@
 | [BSP-17](https://echopost.atlassian.net/browse/BSP-17) | Task | **To Do** | Medium | BSP-2 | Conduct Governor Mock Inspection Q&A Walk-Through & Scenario Practice |
 | [BSP-19](https://echopost.atlassian.net/browse/BSP-19) | Task | **Done** | High | BSP-3 | Deploy DfE Explore Education Statistics API Skill (dfe-ees), AI Provenance Attribution & 2025/26 Live Data Discovery Dossier |
 
-## Project: `EVD` — Everyday (341 Tickets)
+## Project: `EVD` — Everyday (460 Tickets)
 
 | Key | Type | Status | Priority | Parent | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -192,7 +192,7 @@
 | [EVD-158](https://echopost.atlassian.net/browse/EVD-158) | Bug | **Done** | High | - | Praxis: Bind API Daemon to 0.0.0.0 with Fleet Token Bootstrapping for Neos & LAN Access |
 | [EVD-159](https://echopost.atlassian.net/browse/EVD-159) | Bug | **Done** | High | - | Praxis: Remediate Coroutine Tool AFC Failure in Gemini LLM Adapter (UnsupportedFunctionError) |
 | [EVD-160](https://echopost.atlassian.net/browse/EVD-160) | Bug | **Done** | High | - | Praxis: Remediation of Re-Review 4 (HTML Token Disclosure Elimination, Secret Isolation & Delivery Idempotency) |
-| [EVD-161](https://echopost.atlassian.net/browse/EVD-161) | Task | **To Do** | Medium | - | Praxis — Learn from unmet requests and propose improvements for approval |
+| [EVD-161](https://echopost.atlassian.net/browse/EVD-161) | Task | **Done** | Medium | - | Praxis — Learn from unmet requests and propose improvements for approval |
 | [EVD-162](https://echopost.atlassian.net/browse/EVD-162) | Task | **Done** | High | - | Project Zen: Configure Dedicated Praxis API Token & Restore Authenticated Telemetry & Tool Calls |
 | [EVD-163](https://echopost.atlassian.net/browse/EVD-163) | Task | **Done** | High | - | Praxis & Zen: Establish Published OpenAPI 3.1 Data Contract, Consumer Drift Gates & Live Verification |
 | [EVD-164](https://echopost.atlassian.net/browse/EVD-164) | Bug | **Done** | High | - | Praxis News Intelligence: Expose Feed Sources Tool & Resolve Backend Tool Wrapper isinstance Type Error |
@@ -256,12 +256,12 @@
 | [EVD-222](https://echopost.atlassian.net/browse/EVD-222) | Task | **Done** | Medium | - | Praxis: Google Drive 00_Inbox Cross-Fleet Staging Architecture & Finder Quick Action |
 | [EVD-223](https://echopost.atlassian.net/browse/EVD-223) | Task | **Done** | High | - | Praxis: Autonomous Semantic Email Triage Engine & Event Action Bus |
 | [EVD-224](https://echopost.atlassian.net/browse/EVD-224) | Task | **In Progress** | High | - | Praxis: Multi-Account IMAP Email Monitoring (echoposthome@gmail.com) |
-| [EVD-225](https://echopost.atlassian.net/browse/EVD-225) | Epic | **To Do** | High | - | Praxis: Autonomous Incident Remediation & Closed-Loop Action Dispatcher |
-| [EVD-226](https://echopost.atlassian.net/browse/EVD-226) | Task | **To Do** | High | EVD-225 | Praxis: Autonomous CI Failure Diagnostics & Git Auto-Healing |
-| [EVD-227](https://echopost.atlassian.net/browse/EVD-227) | Task | **To Do** | High | EVD-225 | Praxis: Fleet Daemon Health Watchdog & Self-Healing Service Recovery |
-| [EVD-228](https://echopost.atlassian.net/browse/EVD-228) | Task | **To Do** | High | EVD-225 | Praxis: Real-Time OTP Clipboard Extraction & Fleet IP Sign-in Verification |
-| [EVD-229](https://echopost.atlassian.net/browse/EVD-229) | Task | **To Do** | High | EVD-225 | Praxis: Delivery Window & Schedule Conflict Correlation Engine |
-| [EVD-230](https://echopost.atlassian.net/browse/EVD-230) | Task | **To Do** | Medium | EVD-225 | Praxis: Automated Utility Tariff & Subscription Price Change Analyzer |
+| [EVD-225](https://echopost.atlassian.net/browse/EVD-225) | Epic | **Done** | High | - | Praxis: Autonomous Incident Remediation & Closed-Loop Action Dispatcher |
+| [EVD-226](https://echopost.atlassian.net/browse/EVD-226) | Task | **Done** | High | EVD-225 | Praxis: Autonomous CI Failure Diagnostics & Git Auto-Healing |
+| [EVD-227](https://echopost.atlassian.net/browse/EVD-227) | Task | **Done** | High | EVD-225 | Praxis: Fleet Daemon Health Watchdog & Self-Healing Service Recovery |
+| [EVD-228](https://echopost.atlassian.net/browse/EVD-228) | Task | **Done** | High | EVD-225 | Praxis: Real-Time OTP Clipboard Extraction & Fleet IP Sign-in Verification |
+| [EVD-229](https://echopost.atlassian.net/browse/EVD-229) | Task | **Done** | High | EVD-225 | Praxis: Delivery Window & Schedule Conflict Correlation Engine |
+| [EVD-230](https://echopost.atlassian.net/browse/EVD-230) | Task | **Done** | Medium | EVD-225 | Praxis: Automated Utility Tariff & Subscription Price Change Analyzer |
 | [EVD-231](https://echopost.atlassian.net/browse/EVD-231) | Task | **Done** | Medium | EVD-195 | Shada: Implement Automated Critical-Labelled Plex Media Cloud Replicator to Google Drive |
 | [EVD-232](https://echopost.atlassian.net/browse/EVD-232) | Task | **Done** | Medium | - | Praxis: Google Drive Taxonomy Realignment & 00_Inbox Staging Review Instructions |
 | [EVD-233](https://echopost.atlassian.net/browse/EVD-233) | Task | **Done** | Medium | - | Praxis: Process Unprocessed Inbox Scans, Ingest Scan Computers Invoices & Achieve Clean Inbox Zero |
@@ -374,3 +374,122 @@
 | [EVD-342](https://echopost.atlassian.net/browse/EVD-342) | Task | **Done** | Medium | - | FireTV: Create fire-tv-stick Antigravity Skill & ADB CLI Helper (firetv) |
 | [EVD-343](https://echopost.atlassian.net/browse/EVD-343) | Task | **Done** | High | EVD-334 | Oh! Shift v3 Pivot: Unlimited Shifts & Automatic Horizontal/Vertical Word Matching |
 | [EVD-344](https://echopost.atlassian.net/browse/EVD-344) | Task | **Done** | High | EVD-334 | Oh! Shift v4: Deliberate 1-Tap First-Letter Word Claiming & Cross-Word Bonus |
+| [EVD-345](https://echopost.atlassian.net/browse/EVD-345) | Task | **Done** | Medium | - | FireTV: Strip Fire TV Stick Lite, Sideload Fully Kiosk & Deploy 16:9 Household Dashboard (parchment-tv) |
+| [EVD-346](https://echopost.atlassian.net/browse/EVD-346) | Task | **Done** | Medium | - | FireTV (parchment-tv): Full Star Trek LCARS 3-Column Dashboard (Calendar, Weather, Transport, News & Home Assistant) |
+| [EVD-347](https://echopost.atlassian.net/browse/EVD-347) | Bug | **Done** | Low | - | Shada: Fix PicoKVM Console Font Reverting to Tiny 8x16 After i915 DRM Takeover on Reboot |
+| [EVD-348](https://echopost.atlassian.net/browse/EVD-348) | Bug | **Done** | High | - | Shada Taurus DVR: Recover Ted Lasso S04E06-E10 & Harden Against Fake Pre-Release .exe Torrents |
+| [EVD-349](https://echopost.atlassian.net/browse/EVD-349) | Bug | **Done** | High | - | Shada DVR: Recover Sunny S18E07-E10, Rebuild pirate-get for tv-dvr (Python 3.14) & Standardize TV Library Filenames |
+| [EVD-350](https://echopost.atlassian.net/browse/EVD-350) | Task | **Done** | Medium | - | Taurus Media Finder: Support Scheduling Upcoming (Not Yet Transmitted) Programmes Across Web UI, API, CLI & Scheduler |
+| [EVD-351](https://echopost.atlassian.net/browse/EVD-351) | Task | **Done** | Medium | - | Build and deploy Omnibus Northern Vietnamese vocabulary and mnemonics PWA |
+| [EVD-352](https://echopost.atlassian.net/browse/EVD-352) | Task | **Done** | Medium | - | Home Assistant: Create home-assistant Antigravity Skill & hassctl CLI Helper |
+| [EVD-353](https://echopost.atlassian.net/browse/EVD-353) | Task | **Done** | Medium | - | Apple Home: Create apple-home Antigravity Skill & applehome CLI Helper |
+| [EVD-354](https://echopost.atlassian.net/browse/EVD-354) | Epic | **Done** | High | - | Apple Home & Home Assistant: Bridge Rationalisation & Performance Remediation |
+| [EVD-355](https://echopost.atlassian.net/browse/EVD-355) | Story | **Done** | High | EVD-354 | Apple Home: Retire Redundant HomeKit Bridges (Lights, Vehicles, Home Status & Unpaired Ioniq Lock) |
+| [EVD-356](https://echopost.atlassian.net/browse/EVD-356) | Story | **Done** | High | EVD-354 | Apple Home: Slim Core Controls Bridge (119 to ~25 Entities) & Wrap Non-HomeKit Lamp Plugs as Lights |
+| [EVD-357](https://echopost.atlassian.net/browse/EVD-357) | Story | **Done** | Medium | EVD-354 | Home Assistant: Eliminate 1-Minute Template Polling & Exclude Noisy Recorder Telemetry |
+| [EVD-358](https://echopost.atlassian.net/browse/EVD-358) | Story | **Done** | Medium | EVD-354 | Home Assistant: Clean Up Media Player Bloat (57 Unavailable), Offline Meross Plugs & Integration Errors |
+| [EVD-359](https://echopost.atlassian.net/browse/EVD-359) | Story | **Done** | Low | EVD-354 | Apple Home: Deduplicate Car Port Outward Camera & Audit Redundant HA Media Bridges |
+| [EVD-360](https://echopost.atlassian.net/browse/EVD-360) | Task | **Done** | Medium | - | Home Assistant: Upgrade Container from 2026.9.0 to Pinned 2026.11.3 |
+| [EVD-361](https://echopost.atlassian.net/browse/EVD-361) | Task | **Done** | Low | - | Home Assistant: Remove 8 Duplicate Meross TRVs from Core Controls HomeKit Bridge |
+| [EVD-362](https://echopost.atlassian.net/browse/EVD-362) | Task | **Done** | Medium | - | Home Assistant: Re-expose 15 Hue Room/Zone & Group Lights in Core Controls Bridge |
+| [EVD-363](https://echopost.atlassian.net/browse/EVD-363) | Task | **Done** | Medium | - | Home Assistant: Restore Tony Blanket (switch.plug) to Core Controls HomeKit Bridge |
+| [EVD-364](https://echopost.atlassian.net/browse/EVD-364) | Task | **Done** | High | EVD-322 | Diverse International 48-Gnome Roster: Gender Diversity, Natural Skin Tones, National Identities, Cultural Hats/Hairstyles & SVG Portraits |
+| [EVD-365](https://echopost.atlassian.net/browse/EVD-365) | Task | **Done** | High | EVD-322 | Make 3D Courses Windier, Hillier & More Garden-Like (Catmull-Rom Splines, Hillside Embankments & Lush Cottage Garden Scenery) |
+| [EVD-366](https://echopost.atlassian.net/browse/EVD-366) | Task | **Done** | Medium | EVD-322 | Add Random Garden Hazards & Critters (Rogue Tools, Lawnmowers, Dogs, Cats & Birds with Carry/Fly-Off Mechanics) |
+| [EVD-367](https://echopost.atlassian.net/browse/EVD-367) | Task | **Done** | Medium | EVD-322 | Upgrade 3D Animal Models with Rich Anatomical & Fur/Feather Detail (Dog, Cat, Bird, Snail & Mole) |
+| [EVD-368](https://echopost.atlassian.net/browse/EVD-368) | Task | **Done** | Medium | EVD-322 | Physics & Spatial Integrity Review: Fix Interpenetration, Floating Props & Unanchored Carries |
+| [EVD-369](https://echopost.atlassian.net/browse/EVD-369) | Task | **Done** | Medium | EVD-322 | Distinct Course Characters (Parkland Sweepers, Terraced Allotment Chicanes, Rockery Mountain Stage) & Fix Duplicating Cats/Dogs on Carry |
+| [EVD-370](https://echopost.atlassian.net/browse/EVD-370) | Task | **Done** | Medium | - | Argolis Sentinel: Automated Memory Pressure & Swap Threshold Alerting |
+| [EVD-371](https://echopost.atlassian.net/browse/EVD-371) | Task | **Done** | Medium | - | Praxis: Upgrade Default Gemini Model to gemini-4-hydrogen |
+| [EVD-372](https://echopost.atlassian.net/browse/EVD-372) | Task | **Done** | Medium | - | Project Zen: Add Gemini 3.8 Flash Lite TTS Voice Profile Switch (Custom Prompted vs en-gb-concierge-1) |
+| [EVD-373](https://echopost.atlassian.net/browse/EVD-373) | Bug | **Done** | Medium | - | Neos & Argolis: Restore Missing /Volumes/NeosDrive Symlink Fixing SMB Share Mount Error |
+| [EVD-374](https://echopost.atlassian.net/browse/EVD-374) | Task | **Done** | Medium | - | Praxis: Core Caching Optimizations (Prompt Prefix, Status TTL, Per-Module Tools, Ambient TTL & Bounded LRU) |
+| [EVD-375](https://echopost.atlassian.net/browse/EVD-375) | Task | **Done** | Medium | - | Praxis: Home Assistant & Climate/Energy Control Module (home) |
+| [EVD-376](https://echopost.atlassian.net/browse/EVD-376) | Task | **Done** | Medium | - | Praxis: Atlassian Jira & Confluence Knowledge Integration Module (atlassian) |
+| [EVD-377](https://echopost.atlassian.net/browse/EVD-377) | Task | **Done** | Medium | - | Praxis: Travel & Trip Companion Module (Waypoint Sync & Checklists) |
+| [EVD-378](https://echopost.atlassian.net/browse/EVD-378) | Task | **Done** | Medium | - | Praxis: Fleet Backup & DNS Telemetry Module (fleet) |
+| [EVD-379](https://echopost.atlassian.net/browse/EVD-379) | Epic | **Done** | High | - | Praxis: Performance Refactoring & Concurrency Optimization Roadmap |
+| [EVD-380](https://echopost.atlassian.net/browse/EVD-380) | Task | **Done** | High | EVD-379 | Praxis Perf (P0): Eliminate Event-Loop Blocking in async def FastAPI Routes |
+| [EVD-381](https://echopost.atlassian.net/browse/EVD-381) | Task | **Done** | High | EVD-379 | Praxis Perf (P0): Remove Redundant SELECT 1 Probe on SQLite Connection Checkout |
+| [EVD-382](https://echopost.atlassian.net/browse/EVD-382) | Task | **Done** | High | EVD-379 | Praxis Perf (P1): Parallelize PraxisCore Startup Initialization & Ambient Context Fetching |
+| [EVD-383](https://echopost.atlassian.net/browse/EVD-383) | Task | **Done** | High | EVD-379 | Praxis Perf (P1): Deduplicate Startup PDF Walk & Move gdrive_scan_pdfs to Index-Driven Delta Scans |
+| [EVD-384](https://echopost.atlassian.net/browse/EVD-384) | Task | **Done** | High | EVD-379 | Praxis Perf (P1): Batch Email Upserts, Single-Pass MIME Parsing & Parallel Multi-Account Sync |
+| [EVD-385](https://echopost.atlassian.net/browse/EVD-385) | Task | **Done** | Medium | EVD-379 | Praxis Perf (P2): Reuse Pooled Persistent httpx Clients Across External Integrations |
+| [EVD-386](https://echopost.atlassian.net/browse/EVD-386) | Task | **Done** | Medium | EVD-379 | Praxis Perf (P2): Add Exponential Backoff Circuit Breaker on Failing External Polls & Log Rotation |
+| [EVD-387](https://echopost.atlassian.net/browse/EVD-387) | Task | **Done** | Low | EVD-379 | Praxis Refactor (P3): Split Monolithic Email Store & Deduplicate Order/Finance MIME Extractors |
+| [EVD-388](https://echopost.atlassian.net/browse/EVD-388) | Bug | **Done** | High | - | Praxis: Prevent Historical Emails (>30 Days Old) from Creating Active Orders/Tasks in EventActionBus |
+| [EVD-389](https://echopost.atlassian.net/browse/EVD-389) | Task | **Done** | Medium | - | Praxis: Integrate Jira Ticket Creation, Linking & Status Sync into TaskModule SQLite Records |
+| [EVD-390](https://echopost.atlassian.net/browse/EVD-390) | Task | **In Progress** | Medium | - | Integrate Project Zen into Parchment |
+| [EVD-391](https://echopost.atlassian.net/browse/EVD-391) | Task | **In Progress** | Medium | - | Improve heating controls by introducing room thermometers rather than relying on TRV temperatures |
+| [EVD-392](https://echopost.atlassian.net/browse/EVD-392) | Task | **To Do** | Medium | - | Review Gmail usage to mirror Google Drive directory structure |
+| [EVD-393](https://echopost.atlassian.net/browse/EVD-393) | Task | **To Do** | Medium | - | Integrate Zen and Praxis with Plex, LG TV, and Apple TV |
+| [EVD-394](https://echopost.atlassian.net/browse/EVD-394) | Subtask | **Done** | Medium | EVD-391 | Home Assistant (Extension): Dynamic TRV Calibration & Boiler Demand via IKEA TIMMERFLOTTE Room Thermometer |
+| [EVD-395](https://echopost.atlassian.net/browse/EVD-395) | Bug | **Done** | Medium | - | Praxis Transit: Add Huxley2 /staffdepartures Fallback When /departures Returns HTTP 500 |
+| [EVD-396](https://echopost.atlassian.net/browse/EVD-396) | Bug | **Done** | High | - | Home Assistant: Fix TRV/Hive Boiler Boost Startup Race Condition & Mid-Demand Dropouts |
+| [EVD-397](https://echopost.atlassian.net/browse/EVD-397) | Subtask | **Done** | Medium | EVD-391 | Home Assistant: Expand Room Thermometer Calibration & Boiler Demand to All 8 TRVs, Clean Hive Mode & Occupancy Gating |
+| [EVD-398](https://echopost.atlassian.net/browse/EVD-398) | Task | **Done** | Medium | - | Home Assistant: Efficiency Cleanup (Remove Startup/Disabled Automations, Trim Recorder Excludes & Prune 1.2GB Old Backups) |
+| [EVD-399](https://echopost.atlassian.net/browse/EVD-399) | Task | **Done** | Medium | - | Parchment: Modular Architecture Refactoring, Shared HA Cache & CSS/ESM Split |
+| [EVD-400](https://echopost.atlassian.net/browse/EVD-400) | Task | **Done** | Medium | - | Parchment: Add extensible LCARS Screen Registry and 30s Demo Mode |
+| [EVD-401](https://echopost.atlassian.net/browse/EVD-401) | Task | **Done** | Medium | - | Parchment: Add expanding sensor scan and destination ping to route maps |
+| [EVD-402](https://echopost.atlassian.net/browse/EVD-402) | Task | **Done** | Medium | - | Parchment + Zen: Add on-device OpenWakeWord listener and hands-free voice handoff |
+| [EVD-403](https://echopost.atlassian.net/browse/EVD-403) | Task | **Done** | Medium | - | Parchment: Add Airspace / Flight Radar LCARS screen |
+| [EVD-404](https://echopost.atlassian.net/browse/EVD-404) | Task | **To Do** | Medium | - | Parchment: Add Security / Perimeter Cameras LCARS screen |
+| [EVD-405](https://echopost.atlassian.net/browse/EVD-405) | Task | **To Do** | Medium | - | Parchment: Add Mainframe / Network & Host Telemetry LCARS screen |
+| [EVD-406](https://echopost.atlassian.net/browse/EVD-406) | Task | **To Do** | Medium | - | Parchment: Add Power Grid / Energy & Tariff LCARS screen |
+| [EVD-407](https://echopost.atlassian.net/browse/EVD-407) | Task | **To Do** | Medium | - | Parchment: Add Recreation / Music Assistant Now Playing LCARS screen |
+| [EVD-408](https://echopost.atlassian.net/browse/EVD-408) | Task | **To Do** | Medium | - | Parchment: Add Astrometrics / ISS & Aurora Tracker LCARS screen |
+| [EVD-409](https://echopost.atlassian.net/browse/EVD-409) | Task | **Done** | Medium | - | Parchment: Tidy iOS/iPhone layout with scrollable tabs and un-cramped modals |
+| [EVD-410](https://echopost.atlassian.net/browse/EVD-410) | Task | **Done** | Medium | - | Parchment: Convert LCARS vertical rail blocks into screen navigation buttons |
+| [EVD-411](https://echopost.atlassian.net/browse/EVD-411) | Task | **To Do** | Medium | - | Parchment: Add Rail / Live Train Radar LCARS screen (100 NM around Newcastle Central) |
+| [EVD-412](https://echopost.atlassian.net/browse/EVD-412) | Task | **Done** | Medium | - | Parchment: Add Tyne & Wear Metro Schematic Diagram LCARS screen |
+| [EVD-413](https://echopost.atlassian.net/browse/EVD-413) | Task | **Done** | Medium | - | Parchment: Tier 1 & Tier 2 code refactoring (CSS/airspace split, modal shell, rail hydration, auto-versioning) |
+| [EVD-414](https://echopost.atlassian.net/browse/EVD-414) | Task | **Done** | Medium | - | Parchment: Deep-dive security hardening, memory lifecycle fixes, decoupling, and SVG extraction |
+| [EVD-415](https://echopost.atlassian.net/browse/EVD-415) | Bug | **Done** | High | - | Argolis: Fix com.antigravity.upscaler Crash Loop (ModuleNotFoundError: remaster_episode_1080p) |
+| [EVD-416](https://echopost.atlassian.net/browse/EVD-416) | Task | **Done** | Medium | - | Argolis & Shada: Disable Automatic H.264-to-HEVC (x265) Library Reencoding Daemon |
+| [EVD-417](https://echopost.atlassian.net/browse/EVD-417) | Task | **Done** | Medium | - | Shada Caddy: Add Reverse Proxy Route for taurus.home.echopost.net |
+| [EVD-418](https://echopost.atlassian.net/browse/EVD-418) | Bug | **Done** | Medium | - | Shada: Restore device-presence.service for /usr/local/bin/device_connection_scan.sh |
+| [EVD-419](https://echopost.atlassian.net/browse/EVD-419) | Task | **Done** | Medium | - | Parchment: Fix responsive rendering across iPad Portrait, iPhone Portrait/Landscape, and Project Zen modal |
+| [EVD-420](https://echopost.atlassian.net/browse/EVD-420) | Task | **Done** | Medium | - | Parchment: Add ORB-08 UK Orbital Weather Globe screen with live EUMETSAT Meteosat-12 imagery |
+| [EVD-421](https://echopost.atlassian.net/browse/EVD-421) | Task | **Done** | Medium | - | Parchment: Add CLK-17 coalescing starfield clock with Enterprise-D fly-by scatter |
+| [EVD-422](https://echopost.atlassian.net/browse/EVD-422) | Task | **Done** | Medium | - | Argolis Monitor Web: Add Detailed Real-ESRGAN x4plus (CoreML ANE & PyTorch MPS) Worker Monitoring |
+| [EVD-423](https://echopost.atlassian.net/browse/EVD-423) | Task | **To Do** | Medium | - | Enable Extension Evening lighting scene natively in Home Assistant or re-enable Apple Home Trigger Extension Evening automation |
+| [EVD-424](https://echopost.atlassian.net/browse/EVD-424) | Task | **Done** | Medium | - | Parchment: Merge parchment-tv 16:9 LCARS Command Wall into unified codebase (/tv + port 8092 alias) |
+| [EVD-425](https://echopost.atlassian.net/browse/EVD-425) | Task | **Done** | High | - | Shada: Upgrade Home Assistant Container from 2026.11.3 to 2026.12.2 (Security Update) |
+| [EVD-426](https://echopost.atlassian.net/browse/EVD-426) | Task | **Done** | Medium | - | Deploy Heist Notes PWA on shada at https://notes.home.echopost.net |
+| [EVD-427](https://echopost.atlassian.net/browse/EVD-427) | Task | **Done** | Medium | - | Add handwriting tidying on Convert and Google Drive .heist working storage to Heist Notes |
+| [EVD-428](https://echopost.atlassian.net/browse/EVD-428) | Task | **Done** | Medium | - | Add single-font formatting, inline styling, and incremental Convert to Heist Notes |
+| [EVD-429](https://echopost.atlassian.net/browse/EVD-429) | Bug | **Done** | Medium | - | Home Assistant: Remediate Boiler Short-Cycling & Micro-Fire Anomalies (Hysteresis + Debounce) |
+| [EVD-430](https://echopost.atlassian.net/browse/EVD-430) | Bug | **Done** | High | - | Home Assistant: Prevent Boiler Dead-Heading, Add Meross Calibration Watchdog & Occupancy Desync Alert |
+| [EVD-431](https://echopost.atlassian.net/browse/EVD-431) | Task | **Done** | Medium | - | Parchment: 4-phase remediation, Battlestar Galactica (BG-75), Galaxy-class Enterprise-D, and modular vessels |
+| [EVD-432](https://echopost.atlassian.net/browse/EVD-432) | Bug | **Done** | High | - | Argolis: Fix NeosDrive Backup & Upscaler Failures Post-Reboot (/Volumes/NeosDrive Symlink) |
+| [EVD-433](https://echopost.atlassian.net/browse/EVD-433) | Task | **Done** | Medium | - | Shada: Deploy Automated Home Assistant Heating Anomaly Monitor & Daily Reporter |
+| [EVD-434](https://echopost.atlassian.net/browse/EVD-434) | Bug | **Done** | Medium | - | Praxis & Zen: Remediate Google Drive TCC/EDEADLK, Huxley2 /departures 500s, Zen wake 404 & Telegram resets |
+| [EVD-435](https://echopost.atlassian.net/browse/EVD-435) | Task | **Done** | Medium | - | Argolis Sentinel: Add Automated Praxis Health, Integration, DB & Log Anomaly Monitoring |
+| [EVD-436](https://echopost.atlassian.net/browse/EVD-436) | Task | **Done** | Medium | - | Praxis & Zen: Route Praxis Health & Shada Heating Anomalies Through Praxis Reporting Bridge to Zen |
+| [EVD-437](https://echopost.atlassian.net/browse/EVD-437) | Task | **Done** | Medium | - | Project Zen: Hands-Free Wake-Word Listening ("Zen"), Adaptive VAD & 6s Follow-Up Window |
+| [EVD-438](https://echopost.atlassian.net/browse/EVD-438) | Task | **Done** | Medium | - | Project Zen: Security, Maintainability & Performance Refactoring (Memory -70%, Log Redaction, XSS Fix, Modular JS & Deploy Gate) |
+| [EVD-439](https://echopost.atlassian.net/browse/EVD-439) | Bug | **Done** | High | - | Project Zen: Fix Safari Audio Autoplay/Unlock Failure, Voice-Only Hint Clobbering & Short-Utterance Speaker ID |
+| [EVD-440](https://echopost.atlassian.net/browse/EVD-440) | Task | **Done** | Medium | - | Project Zen: Implement Stage A+B Latency Optimizations, Local Moonshine ASR & Speculative Shortcut Router |
+| [EVD-441](https://echopost.atlassian.net/browse/EVD-441) | Task | **Done** | Medium | - | Project Zen: 4-Phase Modularity & Reliability Refactoring (Telegram Fault Isolation, Core/Listening/JS/Praxis Split) |
+| [EVD-442](https://echopost.atlassian.net/browse/EVD-442) | Task | **Done** | Medium | - | Shada: Wire LAN Presence Scanner (device-presence.service) to Home Assistant Person Trackers |
+| [EVD-443](https://echopost.atlassian.net/browse/EVD-443) | Task | **Done** | Medium | - | Argolis: Deploy Shada-Style Login Health & SMART MOTD Banner (com.user.argolis-health) |
+| [EVD-444](https://echopost.atlassian.net/browse/EVD-444) | Task | **Done** | Medium | - | Neos: Deploy Shada-Style Login Health & SMART MOTD Banner (com.user.neos-health) |
+| [EVD-445](https://echopost.atlassian.net/browse/EVD-445) | Bug | **Done** | High | - | Home Assistant: Remediate Hive Cloud Outage Stuck-25C Boiler Dead-Head Race Condition |
+| [EVD-446](https://echopost.atlassian.net/browse/EVD-446) | Task | **Done** | Medium | - | Argolis: Automated APFS Local Snapshot Hygiene & Thinning in Sentinel |
+| [EVD-447](https://echopost.atlassian.net/browse/EVD-447) | Bug | **Done** | High | - | Monitor Switcher: Eliminate BLE Keyboard Sleep Screen Blanking via Live DDC Hardware Check & Native Swift IOKit Event Daemon (monitorswitchd) |
+| [EVD-448](https://echopost.atlassian.net/browse/EVD-448) | Task | **Done** | High | - | Monitor Switcher v3: Direct In-Process Apple Silicon IOAVService I2C DDC Engine (~55ms) & Global Pre-Switch Hotkeys (Ctrl+Opt+1/2/3) |
+| [EVD-449](https://echopost.atlassian.net/browse/EVD-449) | Task | **Done** | Medium | - | Monitor Switcher v4: Standalone BetterDisplay-Free DDC Engine (Input, Brightness & Volume) & BetterDisplay Retirement on Argolis and Neos |
+| [EVD-450](https://echopost.atlassian.net/browse/EVD-450) | Task | **Done** | High | - | Monitor Switcher v4.1: Security & Reliability Hardening (SSH Injection Guard, Restricted Ed25519 Key Gate, Private 0700 Cache, Wake SSH Recovery & Log Rotation) |
+| [EVD-451](https://echopost.atlassian.net/browse/EVD-451) | Epic | **Done** | High | - | Praxis & Project Zen: Unmet Requests & Capability Gap Remediation Roadmap |
+| [EVD-452](https://echopost.atlassian.net/browse/EVD-452) | Task | **Done** | High | EVD-451 | Praxis & Zen: HA WebSocket Registries, Fuzzy Light/Brightness Control, Vehicle GPS Reverse-Geocode & Room Temps |
+| [EVD-453](https://echopost.atlassian.net/browse/EVD-453) | Task | **Done** | High | EVD-451 | Praxis & Zen: Train Destination Arrival Times, Open-Meteo Hourly Wind/Rain Forecast & Ad-Hoc CVE Lookup |
+| [EVD-454](https://echopost.atlassian.net/browse/EVD-454) | Task | **Done** | Medium | EVD-451 | Praxis: Scanned PDF Local Vision OCR Fallback, fontTools, CloudStorage Retry, All Mail Search & macOS Contacts |
+| [EVD-455](https://echopost.atlassian.net/browse/EVD-455) | Task | **Done** | High | EVD-451 | Project Zen: Voice ASR Domain Phonetics, Short-Utterance Gate, Outbound Telegram Tool, Log Tailing & Wiring Fixes |
+| [EVD-456](https://echopost.atlassian.net/browse/EVD-456) | Task | **Done** | Medium | EVD-451 | Praxis & Zen: Live Road Traffic & Driving ETA Integration (Google Routes / TomTom API) |
+| [EVD-457](https://echopost.atlassian.net/browse/EVD-457) | Task | **Done** | High | - | Parchment: Deduplicate TomTom Routing Calls & Restrict Live Polling to Mon-Fri Commute Windows |
+| [EVD-458](https://echopost.atlassian.net/browse/EVD-458) | Task | **Done** | High | - | Praxis & Zen: Caching, Pre-Warming & Latency Optimization Pass (Items 1-9) |
+| [EVD-459](https://echopost.atlassian.net/browse/EVD-459) | Bug | **Done** | High | - | Project Zen: Remediate Voice Mode Unreliability (Safari MP4/WebM Normalization, Playback Recovery & WS Listening Hardening) |
+| [EVD-460](https://echopost.atlassian.net/browse/EVD-460) | Task | **Done** | Medium | - | Project Zen: Wire Direct 1-Hop Praxis Tools (Orders, Memory, Travel, News, Batteries, Atlassian, Docs, Any-Station Rail & Soulseek) |
+| [EVD-461](https://echopost.atlassian.net/browse/EVD-461) | Task | **Done** | Medium | - | Project Zen: Spoken Timers & Reminders (SSE + Telegram), HA Shopping List, Home Media/Plex Control & 30-Second Morning Briefing |
+| [EVD-462](https://echopost.atlassian.net/browse/EVD-462) | Task | **Done** | Medium | - | Shada: Harden Home Assistant Heating Controls, Presence Authority & Battery Monitoring |
+| [EVD-463](https://echopost.atlassian.net/browse/EVD-463) | Task | **Done** | High | EVD-334 | Oh! Shift v5 Upgrade: Board-Aware Tile Bag, Scrabble Values, Gold 2x Tiles, Multi-Undo, Daily Final Sweep & Tactile UX |

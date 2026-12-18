@@ -17,8 +17,9 @@ export function SavedWordsList({ words, maxVisible = 16 }: SavedWordsListProps) 
 
       {visible.length === 0 ? (
         <p className="probe-empty">
-          Slide rows or columns with the edge arrows, then tap the <strong>first letter</strong> of
-          any horizontal (→) or vertical (↓) word to claim it!
+          Slide rows or columns with the edge arrows (or swipe on the grid), then tap the{' '}
+          <strong>first letter</strong> of any horizontal (→) or vertical (↓) word! Route words
+          through <strong>2× Gold Tiles</strong> for double points.
         </p>
       ) : (
         <div className="saved-words-grid">
@@ -26,12 +27,17 @@ export function SavedWordsList({ words, maxVisible = 16 }: SavedWordsListProps) 
             <div
               key={item.id}
               className={`saved-word-chip ${
-                item.word.length === 5 ? 'saved-word-chip--five' : ''
+                item.goldBonus
+                  ? 'saved-word-chip--gold'
+                  : item.word.length === 5
+                    ? 'saved-word-chip--five'
+                    : ''
               }`}
             >
               <span className="saved-word-text">{item.word}</span>
               <span className="saved-word-meta">
                 +{item.score}
+                {item.goldBonus ? ' · 2×' : ''}
                 {item.crossBonus ? ' ★' : ''}
               </span>
             </div>

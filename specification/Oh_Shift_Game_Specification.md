@@ -1,355 +1,92 @@
-# Oh! Shift — Game Design and Functional Specification
+# Oh! Shift — Production Game Design & Technical Specification
 
-**Version:** 0.1 — Initial design baseline  
+**Version:** 1.0 — Production v5 Ruleset (Playtest-Refined)  
 **Created:** 23 November 2026  
-**Status:** Draft for review; unvalidated gameplay parameters are explicitly marked *proposed*  
+**Last Updated:** 18 December 2026  
+**Status:** Live in Production (`https://teeceegee.github.io/oh-shift/`)  
 **Product:** Oh! Shift  
-**Platforms:** iPhone and iPad via installable Progressive Web App (PWA)
-
-## 1. Document provenance
-
-- **Human product owner:** User commissioning the game; owns product vision and final decisions.
-- **AI contributor:** OpenAI ChatGPT (GPT-6), responsible for drafting and structuring this specification.
-- **Creation date:** 23 November 2026.
-- **Last revision:** 23 November 2026.
-- **Originating discussion:** ChatGPT conversation about creating a Wordle/Scrabble-inspired, deduction-led word game for travel, culminating in the name **Oh! Shift**. A direct conversation URL was not available; no URL has been invented.
-- **Related resources:** No external Jira, Confluence, design or source-code resources supplied yet.
-- **Authorship:** The concept, priorities and name were developed collaboratively in the originating discussion; detailed numerical rules below are design proposals, not user-approved decisions.
-
-## 2. Executive summary
-
-Oh! Shift is an offline-first, touch-friendly word puzzle combining adjacent-letter word building, earned manipulation of a persistent 5×5 board, and deductive discovery of hidden target words. The core loop is **find words → earn shifts and clues → reposition letters → deduce and solve targets → advance the board**. It is designed for extended, interruption-friendly play on an iPhone or iPad. Solo play is the first release; asynchronous competition and cooperative play are planned without making network access a prerequisite for solo mode.
-
-## 3. Design goals and agreed decisions
-
-| ID | Requirement | Status |
-|---|---|---|
-| G-01 | Game name: **Oh! Shift** | Agreed |
-| G-02 | Deduction is the primary emphasis, with vocabulary and strategy | Agreed |
-| G-03 | Both solo and multiplayer play are desired | Agreed |
-| G-04 | Support long sessions, particularly while travelling | Agreed |
-| G-05 | Must play comfortably on iPhone and iPad | Agreed |
-| G-06 | Compact 5×5 letter board | Agreed |
-| G-07 | Build words by connecting adjacent letters, including diagonals | Established concept |
-| G-08 | Shift entire rows or columns with wraparound | Agreed direction |
-| G-09 | Players earn shifts by finding words rather than shifting freely | Agreed |
-| G-10 | Hidden word objectives and deduction feedback | Established concept |
-| G-11 | PWA, offline solo play, save and resume | Established concept |
-
-### 3.1 Non-goals for initial release
-
-- Real-money wagering or gambling.
-- Time-pressure as the primary challenge.
-- A massive board requiring constant pinch-zoom.
-- Always-online requirements for solo gameplay.
-- Competitive real-time multiplayer in the first release.
-
-## 4. Core gameplay
-
-### 4.1 Board
-
-- 5 rows × 5 columns; 25 letter tiles.
-- Each tile contains one letter, with optional visual modifiers in later versions.
-- The board remains visible and compact on a portrait iPhone.
-- Words are formed by selecting **three or more** tiles (proposed minimum).
-- Each successive tile must be horizontally, vertically or diagonally adjacent to the previous tile.
-- A tile cannot be reused within the same submitted word.
-- Word validity is checked against a packaged, versioned English dictionary.
-- Input supports tapping and dragging; tapping is the accessible fallback.
-
-### 4.2 Word submission
-
-1. Player selects a connected sequence of tiles.
-2. The proposed word appears in a preview area.
-3. Player submits or clears the selection.
-4. The engine checks adjacency, uniqueness, length and dictionary validity.
-5. A valid word awards points and progress towards earning shifts and deduction clues.
-6. Submitted letters **remain on the board**; words do not automatically consume tiles.
-7. Repeat submissions of the same word within a board phase do not earn points or resources.
-
-**Proposed phase rule:** A phase begins when a new board objective set is issued and ends when the player completes its target or elects to refresh it. Previously found words can become eligible again in a later phase, preventing permanent exhaustion of the dictionary.
-
-### 4.3 Shifting
-
-- Player may shift any row left or right, or any column up or down.
-- A one-step shift cyclically wraps the displaced letter to the opposite end.
-- Example: `S T A R E` shifted right becomes `E S T A R`.
-- A shift changes only the selected row or column.
-- Each one-step shift costs **one shift token** (proposed).
-- A two-step shift costs two tokens; it is equivalent to two one-step shifts.
-- Player must possess sufficient tokens; no negative balance.
-- Shift controls are adjacent to the board or invoked by selecting a row/column; no reliance on small drag targets.
-- Shift operations animate briefly but resolve instantly in the deterministic game engine.
-- Undo is available for an uncommitted shift only (proposed), with a clearly defined commit boundary so scoring cannot be exploited.
-
-### 4.4 Earning shifts — proposed economy
-
-- Every **two distinct valid words** submitted in a phase earns one shift token.
-- A word of **six or more letters** earns one additional shift token.
-- A token cap of **eight** avoids stockpiling and keeps choices meaningful.
-- Starting allowance: **two shift tokens** to prevent a dead start.
-- These values must be calibrated through automated simulation and playtesting.
-
-**Critical anti-deadlock rule:** The player must never be left with no affordable shift and no attainable eligible word. Provide a deterministic rescue mechanism (e.g., a limited-cost refresh, or an automatically granted recovery shift after the engine detects a deadlock). Rescue should carry a scoring trade-off rather than ending the game.
-
-## 5. Deduction system
-
-### 5.1 Hidden targets
-
-- Each phase presents **three hidden target words** (proposed), of increasing difficulty.
-- Targets are generated or selected only if they are valid under the same dictionary and board-manipulation rules as normal words.
-- Each target has an indicated length and at least one initial clue.
-- Additional clues can be earned by forming words or completing objectives.
-- Players can submit a guess for a target independently of constructing that target on the board; this preserves a genuine Wordle-style deduction mechanic.
-- A correct guess solves the target and earns a reward. Incorrect guesses provide positional feedback and incur a defined cost.
-
-### 5.2 Guess feedback
-
-- Correct letter in correct position: green.
-- Correct letter in wrong position: amber.
-- Letter absent after accounting for duplicate occurrences: grey.
-- Duplicate-letter evaluation must use the standard two-pass algorithm: mark exact matches, then allocate remaining letter counts to misplaced matches.
-- Feedback must also be represented through icons or text, not colour alone.
-
-### 5.3 How board play informs deduction
-
-**Proposed rule:** Submitting distinct valid board words earns **insight points**. Insight points can reveal clues for a selected hidden target, such as one confirmed letter, one excluded letter, or a relationship between targets. Players choose which target receives the clue.
-
-This separation is deliberate: **finding words generates resources; deduction spends information efficiently**. It avoids requiring the player to stumble upon an exact hidden target accidentally.
-
-### 5.4 Target relationships — proposed advanced feature
-
-- Some targets share a declared relationship: common letter count, shared first/last letter, or one-letter transformation.
-- Relationships are generated from the actual target words and verified before display.
-- Solving one target may reveal a new clue for another.
-- Start with a limited relationship vocabulary to avoid ambiguous logic.
-
-### 5.5 Guess economy — proposed
-
-- Each target permits up to **six guesses** before a paid hint or reset is needed.
-- An incorrect guess costs **one insight point**; if no insight points remain, a limited free attempt or recovery path remains available.
-- A correct solve gives a significant score bonus and unlocks a new objective.
-- Do not permanently block progression after exhausting guesses.
-
-## 6. Scoring and progression
-
-### 6.1 Proposed scoring
-
-| Event | Initial formula / award |
-|---|---|
-| Valid new board word | `length²` points (3 letters = 9; 6 = 36) |
-| Correct hidden target | `100 + 25 × (target length − 3)` |
-| Efficient solve | `+20` for each unused guess below six |
-| Phase completed | `+100` |
-| Rescue shift or refresh | `−50` (score floor remains zero) |
-
-**Note:** Numerical values are provisional. Balance for rewarding deduction over repeated short-word harvesting.
-
-### 6.2 Long-session structure
-
-- A run consists of an **open-ended sequence of phases**, not a short fixed puzzle.
-- Completing phase targets grants points and a new objective set.
-- The board persists between phases, with periodic controlled letter changes to maintain solvability and variety.
-- Difficulty increases through target length, relationship complexity, and reduced starting information, not obscure words alone.
-- Milestones at 5, 10, 20, 40+ phases provide a sense of progress without requiring one uninterrupted session.
-- Player may pause at any point; no active countdown timer.
-- Optional statistics: total score, phases cleared, targets solved, deduction efficiency, longest word, shifts spent, longest run.
-
-### 6.3 Board refresh and solvability
-
-A persistent static board can become repetitive. The production generator must introduce new configurations while preserving player agency:
-
-- **Proposed:** At each completed phase, replace 3–5 tiles with seeded new letters, then generate the next target set.
-- Validate that the new board supports a minimum number of distinct playable words and a viable path to earn shifts.
-- Ensure hidden targets are solvable through clues/guesses even when their letters are not currently constructible on the board.
-- Avoid trivial repetitive boards and impossible word economies.
-- Board generation must be deterministic for a given seed and dictionary version.
-
-## 7. Game modes
-
-### 7.1 Solo — MVP
-
-- Endless run; auto-save; fully offline.
-- Optional seeded daily challenge as a separate mode, cached when available.
-- Difficulty presets: relaxed, standard, expert (proposed).
-- Local records and run history.
-
-### 7.2 Competitive — later phase
-
-- Two or more players play the **same seed, dictionary version and objectives** independently.
-- Compare score after a fixed number of phases or a pre-agreed turn budget; avoid comparing raw scores from unequal-length runs.
-- Asynchronous turn-based results are preferred over real-time latency-sensitive play.
-- Support online synchronisation when available; allow offline progress and later result submission subject to integrity checks.
-
-### 7.3 Cooperative — later phase
-
-- Players work on a shared board and shared resource pool.
-- Turn ownership or an authoritative server prevents conflicting shifts.
-- Shared notes, clues and target progress.
-- Cooperative sessions require connectivity for synchronisation, but local solo play never does.
-
-## 8. UX and accessibility
-
-### 8.1 iPhone
-
-- Portrait-first layout with a 5×5 grid sized to fit without zoom.
-- Score and token counts above board; current target and guess controls below.
-- Secondary targets, word history and rules in collapsible sheets.
-- Large controls, comfortable thumb reach, no hover dependencies.
-- Respect safe areas, Dynamic Type where practical and reduced-motion settings.
-
-### 8.2 iPad
-
-- Same rules and board dimensions; responsive larger tile sizes.
-- Landscape layout may show target clues, word history and scoring beside the board.
-- Portrait layout remains fully supported.
-
-### 8.3 Interaction and accessibility requirements
-
-- Minimum practical touch target around 44 × 44 CSS pixels.
-- VoiceOver labels announce letter, row, column, selected state and available actions.
-- Accessible alternative to swipe/drag for selecting words and shifting.
-- Colour-independent deduction feedback.
-- Optional sound and haptics, off by default in quiet mode.
-- Reduced motion, high contrast and readable typography.
-
-## 9. PWA and technical architecture
-
-### 9.1 Suggested stack (implementation proposal)
-
-- TypeScript, React and Vite, with a responsive CSS design system.
-- Pure TypeScript **game engine** isolated from rendering and network code.
-- IndexedDB for persistent local state, via a small storage abstraction.
-- Service worker for offline shell, dictionary assets and cached static resources.
-- Web App Manifest for Add to Home Screen and standalone display.
-- Optional server later for accounts, multiplayer, leaderboards and cross-device sync.
-
-### 9.2 Offline requirements
-
-- A previously installed/loaded app launches and plays without connectivity.
-- Bundle the gameplay dictionary and required generation data for offline use; version them.
-- No network request in the core solo gameplay path.
-- Save after every committed action, not only on page unload.
-- On reconnection, sync optional multiplayer data without overwriting local progress.
-- Test iOS Safari/PWA lifecycle behaviour, including app suspension, service-worker updates and storage eviction risk.
-
-### 9.3 Data model — indicative
-
-```ts
-type GameState = {
-  schemaVersion: number;
-  gameId: string;
-  seed: string;
-  dictionaryVersion: string;
-  mode: 'solo' | 'competitive' | 'cooperative';
-  phase: number;
-  board: string[][]; // 5x5
-  score: number;
-  shiftTokens: number;
-  insightPoints: number;
-  foundWords: string[];
-  targets: TargetState[];
-  actionLog: GameAction[];
-  updatedAt: string;
-};
-
-type TargetState = {
-  id: string;
-  length: number;
-  clueIds: string[];
-  guesses: Array<{ word: string; feedback: ('exact'|'present'|'absent')[] }>;
-  solved: boolean;
-};
-```
-
-**Security note:** For a casual offline solo game, storing target answers locally is acceptable. Competitive integrity cannot rely on a client-secret answer: use server verification or tamper-evident result handling as appropriate.
-
-### 9.4 Engine responsibilities
-
-- Generate deterministic boards and targets.
-- Validate word paths and dictionary membership.
-- Apply wraparound row/column shifts.
-- Award resources and score without duplicate farming.
-- Evaluate guesses with duplicate-letter correctness.
-- Check phase completion, deadlocks and rescue rules.
-- Produce serialisable, replayable actions for save/resume and tests.
-
-## 10. Core rules as testable acceptance criteria
-
-1. Selecting non-adjacent tiles does not create a valid path.
-2. A tile cannot be selected twice in the same word.
-3. A submitted word must exist in the versioned dictionary and meet the minimum length.
-4. Repeating a word in the same phase yields no additional score or resources.
-5. A right shift of `[S,T,A,R,E]` yields `[E,S,T,A,R]`; a subsequent left shift restores the original row.
-6. Column shifts behave identically with vertical wraparound.
-7. Shifts cannot reduce token balance below zero.
-8. Every valid committed move is saved and survives app restart.
-9. Solo mode remains playable in airplane mode after installation/assets have been cached.
-10. Guess feedback handles duplicate letters correctly.
-11. Clues never contradict the underlying answer.
-12. Every generated phase is validated for word availability and has a recovery path from deadlock.
-13. All core actions are operable on an iPhone portrait viewport without horizontal page scrolling.
-14. A seeded game produces the same starting board, objectives and rules on both iPhone and iPad.
-15. Optional multiplayer features do not compromise offline solo functionality.
-
-## 11. Delivery roadmap
-
-### Milestone 1 — Playable mechanics prototype
-
-- Responsive 5×5 board; word path selection; dictionary validation.
-- Row and column shift controls with wraparound.
-- Earned shift economy, scoring and basic history.
-- Basic local save/resume.
-
-**Exit criterion:** A player can play a meaningful 15-minute session without manual resets or deadlocks.
-
-### Milestone 2 — Deduction and long-form progression
-
-- Hidden target system, guesses and clue feedback.
-- Insight economy and phase progression.
-- Seeded generator with solvability checks and rescue rules.
-- Full offline PWA packaging.
-
-**Exit criterion:** Repeated 60–120 minute solo sessions remain varied, recoverable and enjoyable in offline testing.
-
-### Milestone 3 — Polish and balance
-
-- Accessibility, sound/haptics, onboarding, statistics.
-- Telemetry strictly opt-in and nonessential to offline play.
-- Dictionary QA and scoring balance; iPhone/iPad device testing.
-
-### Milestone 4 — Multiplayer
-
-- Seeded asynchronous challenges and score comparison.
-- Optional account/sync layer.
-- Cooperative shared board as a subsequent enhancement.
-
-## 12. Risks and design questions
-
-| Risk / question | Proposed mitigation |
-|---|---|
-| Repeated short words become optimal | Distinct-word-only rewards, phase resets, tuning and diminishing returns |
-| Shift scarcity causes deadlocks | Starting tokens, generation validation and rescue mechanism |
-| Static board becomes repetitive | Controlled tile replacement between phases |
-| Deduction feels detached from shifting | Add shift-related clues/objectives during playtesting, without making target answers inaccessible |
-| Small-screen controls become crowded | Contextual panels and tap-based row/column controls |
-| English word list feels arbitrary | Curated dictionary, clear proper-noun/plural policy and transparent word rejection |
-| Infinite run has no meaningful endpoint | Milestones, optional finite challenges and run statistics |
-| Competitive fairness is undermined by offline tampering | Server verification for ranked modes; casual unranked offline competition |
-
-### 12.1 Decisions for product-owner review
-
-1. **Deduction integration:** Should hidden targets be guessable independently, or must a target also be physically constructed on the shifted board? This is the most important unresolved design question.
-2. **Shift earning:** Is two valid words per token an enjoyable pace?
-3. **Board evolution:** Should tiles change only between phases, or occasionally within phases?
-4. **Dictionary:** UK English defaults; decide treatment of inflections, slang, archaic terms and proper nouns.
-5. **Game endpoint:** Endless by default, with optional finite campaigns or challenges?
-6. **Multiplayer:** Prioritise asynchronous competition or cooperative shared-board mode?
-
-## 13. Recommended immediate next step
-
-Build a minimal, instrumented prototype containing only word selection, earned shifts, and one hidden target. Test whether shifting materially helps deduction and whether the resource economy is satisfying. Avoid building extensive progression, accounts or multiplayer before this central loop proves enjoyable.
+**Platforms:** iPhone, iPad, and Desktop via installable Offline-First Progressive Web App (PWA)
 
 ---
 
-**Specification status:** Initial draft, suitable as a starting brief for an implementation agent, not yet a final locked ruleset.
+## 1. Document Provenance & Evolution
+
+- **Human product owner:** User commissioning and playtesting the game; owns product vision and final gameplay decisions.
+- **Initial v0.1 draft (23 Nov 2026):** OpenAI ChatGPT (GPT-6), initial Wordle/Scrabble deduction proposal.
+- **Iterative implementation & v5 production design (Nov–Dec 2026):** Antigravity AI Agent (Gemini 4 Neon / Gemini 4 Carbon), refined iteratively with the product owner through live iPhone/iPad playtesting (`v1` → `v5`).
+- **Repository:** `https://github.com/teeceegee/oh-shift`
+- **Confluence Architecture Page:** `https://echopost.atlassian.net/wiki/spaces/~71202051b19675b2e64a71ac2b1d79eb01b1f7/pages/40861698`
+- **Jira Master Epic:** `EVD-334` (`EVD-335`–`EVD-338`, `EVD-340`, `EVD-341`, `EVD-343`, `EVD-344`, `EVD-463`)
+
+---
+
+## 2. Executive Summary
+
+**Oh! Shift** is an offline-first, tactile word-shifting puzzle PWA on a compact **5×5 letter grid**. Players slide entire rows left/right or columns up/down with cyclic wraparound (`−1 pt` per shift, negative scores permitted) to align valid UK English words horizontally (left → right) or vertically (top → bottom), then **tap the first letter** of a word to claim it.
+
+Claimed words flash emerald-green, pop a floating score pill directly over the grid, save into the player's Word Collection, and are replaced by **board-aware seeded letters** that maintain optimal vowel density (`8–11` vowels) and spawn **2× Gold Multiplier Tiles** as focal targets.
+
+---
+
+## 3. Core Gameplay Rules (v5 Production)
+
+### 3.1 The 5×5 Board & Shifting
+- **Grid:** 5 rows × 5 columns (25 tactile letter tiles) framed by 20 recessed neutral edge arrows (`▲ ▼ ◀ ▶` with warm red active glyphs).
+- **Dual Shift Input:** Tap any edge arrow **or** swipe horizontally/vertically (`≥26 px`) directly across any row or column on the grid.
+- **Cyclic Wraparound:** Shifting `[S, T, A, R, E]` right yields `[E, S, T, A, R]` (sliding with a 135 ms directional animation); shifting left restores it. Gold Multiplier Tiles (`2×`) shift in lockstep with their letters.
+- **Shift Cost (`−1 pt`):** Unlimited shifts in Endless mode; each shift deducts `1 point` from the score (negative scores are permitted so play never deadlocks).
+- **Full Uncommitted Undo Stack:** All shifts since the last claimed word are stored on `undoStack`. Players can step back one shift at a time (`↶ Undo`) or rewind the entire sequence (`Reset`) for a full `1 pt/shift` refund.
+
+### 3.2 Deliberate 1-Tap Word Claiming
+- **Tap First Letter:** Tapping a tile claims the longest valid horizontal (left → right) and/or vertical (top → bottom) UK English word starting on that tile.
+- **Default Minimum Length (`4+ Letters`):** Standard mode requires 4- or 5-letter words (checked against the 76,524-word curated SCOWL UK English dictionary `uk-en-v1`).
+  - **3+ Casual Preset:** Also permits 3-letter words, restricted to the 501-word everyday UK common tier (`SCOWL 10–40`) so obscure 3-letter Scrabble codes cannot be blind-farmed.
+  - **5-Only Hard Preset:** Requires full 5-letter row or column words.
+- **Miss Penalty (`−1 pt`):** Tapping a tile that starts no valid word triggers a horizontal shake animation and deducts `1 point` (without clearing `undoStack`), discouraging blind tile mashing.
+
+### 3.3 Scrabble-Style Tile Values & Multipliers
+Every tile displays a Scrabble-inspired point subscript (`1–10`):
+- `1 pt`: `A, E, I, L, N, O, R, S, T, U`
+- `2 pts`: `D, G`
+- `3 pts`: `B, C, M, P`
+- `4 pts`: `F, H, V, W, Y`
+- `5 pts`: `K`
+- `8 pts`: `J, X`
+- `10 pts`: `Q, Z`
+
+| Word Event | Formula / Bonus |
+| :--- | :--- |
+| **3-Letter Word** *(Casual mode)* | `(sum of tile values) × 2` |
+| **4-Letter Word** | `(sum of tile values) × 4` |
+| **5-Letter Word** | `(sum of tile values) × 8` |
+| **2× Gold Tile Multiplier** | `× 2` applied to any word containing a gold-rimmed `2×` tile |
+| **Cross-Word Bonus** | `+30 pts` when a single tapped tile starts both a horizontal and vertical word |
+| **Row / Column Shift** | `−1 pt` (refunded on Undo / Reset) |
+| **Missed Tile Tap** | `−1 pt` |
+
+### 3.4 Board-Aware Tile Bag & 2× Gold Tiles
+- **Vowel Clamping (`8–11` vowels):** On every tile replacement, `applyBoardAwareReplacements` inspects surviving tiles on the 5×5 grid and clamps total board vowels strictly between `8` and `11` (verified across 2,500-draw soak simulations with 0 violations).
+- **Per-Letter Board Caps:** Prevents clumping (`J, X, Z, V, Q` max `1` on board; `K, W, F, Y, B, G` max `2`; other consonants max `3`; single vowel max `4`).
+- **2× Gold Focal Tiles:** At least `1` gold-rimmed `2×` tile is active on the board at all times (occasionally `2` on a 22% seeded roll), creating natural short-term spatial routing goals.
+
+---
+
+## 4. Game Modes
+
+### 4.1 Endless Mode
+- Unlimited shifts, persistent board-aware letter stream, lifetime high-score and best single-claim tracking, selectable `3+ Casual`, `4+ Standard` (default), or `5 Only` presets, plus optional custom seeds.
+
+### 4.2 Daily 25-Shift Challenge & Final Sweep
+- Date-seeded (`YYYY-MM-DD` local timezone) deterministic starting board and replacement stream (`4+ Standard` rules).
+- Players have **25 shifts** to maximise their score.
+- **Final Sweep Finale:** Once all 25 shifts are spent, shifting locks and players may claim any remaining valid words on the final grid — cleared tiles turn into blank slots (`''`) without respawning new letters, ensuring a bounded, skill-fair finale before sharing spoiler-free results.
+
+---
+
+## 5. Technical Architecture & Offline PWA
+
+- **Stack:** TypeScript 5, React 19, Vite 6, CSS Custom Properties (warm parchment light mode & charcoal dark mode), Vitest, `vite-plugin-pwa` (Workbox).
+- **Dictionary (`uk-en-v1`):** Front-coded SCOWL UK English assets (`322.8 KB` board list + `72.1 KB` common tier) decoded in `~11 ms` into sorted arrays with `O(log N)` binary search (`< 2 MB` RAM on iOS Safari).
+- **Persistence:** Schema-versioned IndexedDB (`v5`) saving atomically after every action across independent `solo` and `daily:YYYY-MM-DD` slots, `localStorage` fallback, and portable `OS5:` base64url Save Codes.
+- **Audio Lifecycle:** Optional tactile Web Audio synthesis (`src/ui/audio.ts`), muted by default, reusing a **single persistent `AudioContext` instance** resumed synchronously during user gestures.
+- **Deployment:** Automated GitHub Actions two-job workflow (`.github/workflows/deploy-pages.yml`) deploying over enforced HTTPS to `https://teeceegee.github.io/oh-shift/` with non-intrusive deferred Service Worker update prompts (`PwaUpdateBanner.tsx`).
