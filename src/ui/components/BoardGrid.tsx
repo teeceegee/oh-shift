@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { BLANK_TILE, getLetterValue } from '../../engine';
+import { BLANK_TILE, getLetterValue, TILE_BADGES } from '../../engine';
 import type { Coord, GridSize, ShiftOp } from '../../engine';
 
 export interface ShiftAnimState {
@@ -189,7 +189,7 @@ export function BoardGrid({
               >
                 {isGold && (
                   <span className="tile-gold-badge">
-                    {goldVal > 0 ? `2×·${goldVal}` : '2×'}
+                    {goldVal > 0 ? `${TILE_BADGES.gold}${goldVal}` : `2×`}
                   </span>
                 )}
                 {isFuse && (
@@ -199,13 +199,12 @@ export function BoardGrid({
                 )}
                 {isWildcard ? (
                   <span className="tile-wildcard-glyph" aria-hidden="true">
-                    +
+                    {TILE_BADGES.blank}
                   </span>
                 ) : (
                   <span>{letter}</span>
                 )}
                 {!isEmpty && !isWildcard && <span className="tile-points-sub">{pts}</span>}
-                {isWildcard && <span className="tile-points-sub">★</span>}
               </button>
             );
           }),

@@ -4,6 +4,12 @@ import type { GameState, GridSize, MinMatchLength, SavedWordRecord } from './typ
 
 export const LIVE_GAME_URL = 'https://teeceegee.github.io/oh-shift/';
 
+export const TILE_BADGES = {
+  blank: '🃏',
+  gold: '🌟',
+  cross: '⚡',
+} as const;
+
 export function getLocalDateKey(date: Date = new Date()): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -42,16 +48,18 @@ export function getDailyRank(score: number): DailyRank {
 }
 
 function getWordMosaicTile(record: SavedWordRecord): string {
-  if (record.blankUsed) return '🟦';
-  if (record.goldBonus) return '🟨';
-  if (record.crossBonus) return '🟧';
-  if (record.word.length >= 5) return '🟪';
-  return '🟩';
+  if (record.blankUsed) return TILE_BADGES.blank;
+  if (record.goldBonus) return TILE_BADGES.gold;
+  if (record.crossBonus) return TILE_BADGES.cross;
+  if (record.word.length >= 6) return '6️⃣';
+  if (record.word.length === 5) return '5️⃣';
+  if (record.word.length === 4) return '4️⃣';
+  return '3️⃣';
 }
 
 /**
- * Builds a crisp, uniform square-emoji mosaic (oldest -> newest), wrapped to 5 per row.
- * Collapses paired cross-word/blank records created in the same claim ID prefix.
+ * Builds a crisp, spoiler-free emoji highlight reel (oldest -> newest), wrapped to 5 per row.
+ * Uses the exact same badges as the in-app tiles (🃏 Blank, 🌟 Gold, ⚡ Cross) plus keycap lengths.
  */
 export function buildDailyEmojiMosaic(savedWords: readonly SavedWordRecord[]): string {
   if (savedWords.length === 0) return '⬜⬜⬜⬜⬜';
@@ -62,7 +70,7 @@ export function buildDailyEmojiMosaic(savedWords: readonly SavedWordRecord[]): s
   const tiles: string[] = [];
   for (const record of chronological) {
     const claimKey = record.id.split('-')[0];
-    if (record.blankUsed && seenClaims.has(claimKey)) continue;
+    if ((record.blankUsed || record.crossBonus) && seenClaims.has(claimKey)) continue;
     seenClaims.add(claimKey);
     tiles.push(getWordMosaicTile(record));
   }
@@ -71,7 +79,7 @@ export function buildDailyEmojiMosaic(savedWords: readonly SavedWordRecord[]): s
   const shown = tiles.slice(0, limit);
   const rows: string[] = [];
   for (let i = 0; i < shown.length; i += 5) {
-    rows.push(shown.slice(i, i + 5).join(''));
+    rows.push(shown.slice(i, i + 5).join(' '));
   }
   if (tiles.length > limit) {
     rows.push(`+${tiles.length - limit} more`);
@@ -81,7 +89,6 @@ export function buildDailyEmojiMosaic(savedWords: readonly SavedWordRecord[]): s
 
 /**
  * Generates a tidy, iMessage-friendly, spoiler-free Daily Challenge share card.
- * Every line stays short enough to avoid awkward wrapping inside mobile chat bubbles.
  */
 export function formatDailyShareSummary(state: GameState): string {
   const dateLabel = state.seed.replace(/^daily-/, '');
@@ -96,9 +103,9 @@ export function formatDailyShareSummary(state: GameState): string {
   }
 
   const badges: string[] = [];
-  if (state.stats.goldWordsFound > 0) badges.push(`${state.stats.goldWordsFound} Gold`);
-  if (state.stats.crossWordsFound > 0) badges.push(`${state.stats.crossWordsFound} Cross`);
-  if (state.stats.blankWordsFound > 0) badges.push(`${state.stats.blankWordsFound} Blank`);
+  if (state.stats.goldWordsFound > 0) badges.push(`${state.stats.goldWordsFound} ${TILE_BADGES.gold}`);
+  if (state.stats.crossWordsFound > 0) badges.push(`${state.stats.crossWordsFound} ${TILE_BADGES.cross}`);
+  if (state.stats.blankWordsFound > 0) badges.push(`${state.stats.blankWordsFound} ${TILE_BADGES.blank}`);
 
   const lines = [
     `Oh! Shift · ${dateLabel}`,

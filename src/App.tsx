@@ -209,8 +209,8 @@ export function App() {
     const wordsLabel = res.flash.matches.map((m) => m.word).join(' + ');
     const tags = [
       res.flash.blankResolvedLetter ? `blank="${res.flash.blankResolvedLetter}"` : '',
-      res.flash.goldTriggered ? '2× Gold' : '',
-      res.flash.crossBonus ? '★ Cross' : '',
+      res.flash.goldTriggered ? '🌟 2× Gold' : '',
+      res.flash.crossBonus && !res.flash.blankResolvedLetter ? '⚡ Cross' : '',
       res.flash.streakMultiplier > 1 ? `${res.flash.streakMultiplier}× Streak` : '',
       res.flash.fusesDefused > 0 ? 'Defused!' : '',
     ]
@@ -665,7 +665,7 @@ export function App() {
               ) : (
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                   Swipe rows or columns to shift · tap <strong>first letter</strong> of any → or ↓
-                  word (or <strong>+</strong> blank)
+                  word (or <strong>🃏</strong> blank)
                 </span>
               )}
             </div>

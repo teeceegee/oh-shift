@@ -19,13 +19,13 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
           <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
             <li><strong>Swipe left, right, up, or down</strong> across any row or column (costs <strong>−{DEFAULT_ECONOMY.shiftCost} pt</strong>; Undo/Reset refunds).</li>
             <li>Tile values (<code>1</code>–<code>10</code>) multiply by length: <strong>×2</strong> (3), <strong>×4</strong> (4), <strong>×8</strong> (5), <strong>×12</strong> (6).</li>
-            <li><strong>2× Gold Tiles</strong> double the word score. <strong>Cross-Words</strong> add <strong>+{DEFAULT_ECONOMY.crossWordBonus} pts</strong>.</li>
+            <li><strong>2× Gold Tiles (🌟)</strong> double the word score. <strong>Cross-Words (⚡)</strong> add <strong>+{DEFAULT_ECONOMY.crossWordBonus} pts</strong>.</li>
             <li>Missed taps cost <strong>−{DEFAULT_ECONOMY.missPenalty} pt</strong>.</li>
           </ul>
         </div>
 
         <div>
-          <strong>2. Blank Wildcard Tiles (<code>+</code>)</strong>
+          <strong>2. Blank Wildcard Tiles (🃏)</strong>
           <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
             <li>A blank tile can act as <strong>any letter A–Z</strong>, worth 0 tile points.</li>
             <li>It <strong>must simultaneously form both a horizontal and a vertical word</strong> passing through it.</li>
