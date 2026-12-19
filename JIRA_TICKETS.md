@@ -1,7 +1,7 @@
 # Echopost Master Jira Tickets Registry
 
 * **Instance**: `https://echopost.atlassian.net`
-* **Last Synchronized**: `2026-12-18 19:51:08`
+* **Last Synchronized**: `2026-12-19 10:17:15`
 * **Sync Command**: `jira sync-map` (automatically updated on `create-issue`, `update-issue`, and `transition-issue`)
 
 ---
@@ -29,7 +29,7 @@
 | [BSP-17](https://echopost.atlassian.net/browse/BSP-17) | Task | **To Do** | Medium | BSP-2 | Conduct Governor Mock Inspection Q&A Walk-Through & Scenario Practice |
 | [BSP-19](https://echopost.atlassian.net/browse/BSP-19) | Task | **Done** | High | BSP-3 | Deploy DfE Explore Education Statistics API Skill (dfe-ees), AI Provenance Attribution & 2025/26 Live Data Discovery Dossier |
 
-## Project: `EVD` — Everyday (460 Tickets)
+## Project: `EVD` — Everyday (465 Tickets)
 
 | Key | Type | Status | Priority | Parent | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -493,3 +493,8 @@
 | [EVD-461](https://echopost.atlassian.net/browse/EVD-461) | Task | **Done** | Medium | - | Project Zen: Spoken Timers & Reminders (SSE + Telegram), HA Shopping List, Home Media/Plex Control & 30-Second Morning Briefing |
 | [EVD-462](https://echopost.atlassian.net/browse/EVD-462) | Task | **Done** | Medium | - | Shada: Harden Home Assistant Heating Controls, Presence Authority & Battery Monitoring |
 | [EVD-463](https://echopost.atlassian.net/browse/EVD-463) | Task | **Done** | High | EVD-334 | Oh! Shift v5 Upgrade: Board-Aware Tile Bag, Scrabble Values, Gold 2x Tiles, Multi-Undo, Daily Final Sweep & Tactile UX |
+| [EVD-464](https://echopost.atlassian.net/browse/EVD-464) | Bug | **Done** | Medium | - | Praxis: Fix SQLite File Descriptor Leak in DatabaseManager ([Errno 24] Too many open files) & Raise launchd NOFILE Limit |
+| [EVD-465](https://echopost.atlassian.net/browse/EVD-465) | Bug | **Done** | Low | - | Praxis: Fix Stale Shada Borg Backup Timer Name (borg-backup.timer -> shada-local-borg-backup.timer) |
+| [EVD-466](https://echopost.atlassian.net/browse/EVD-466) | Task | **Done** | Medium | - | Shada: Add Nightly humanity_db PostgreSQL Dump to Borg Backup & Clean Up Unit Ordering |
+| [EVD-467](https://echopost.atlassian.net/browse/EVD-467) | Bug | **Done** | Medium | - | Fix Praxis email and attachment categorisation, overwrites, and triage retry logic |
+| [EVD-468](https://echopost.atlassian.net/browse/EVD-468) | Task | **Done** | Medium | EVD-334 | Oh! Shift UX: Remove edge shift arrows and rely on direct grid swiping |

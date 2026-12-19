@@ -17,7 +17,7 @@ export function SavedWordsList({ words, maxVisible = 16 }: SavedWordsListProps) 
 
       {visible.length === 0 ? (
         <p className="probe-empty">
-          Slide rows or columns with the edge arrows (or swipe on the grid), then tap the{' '}
+          <strong>Swipe</strong> any row or column to shift it, then tap the{' '}
           <strong>first letter</strong> of any horizontal (→) or vertical (↓) word! Route words
           through <strong>2× Gold Tiles</strong> for double points.
         </p>

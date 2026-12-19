@@ -431,7 +431,7 @@ export function App() {
       {/* Main Responsive Play Area */}
       <main className="play-layout">
         <div className="board-column">
-          {/* 5x5 Tactile Grid: Edge Arrows or Swipe to Shift, Tap First Letter to Claim */}
+          {/* 5x5 Tactile Grid: Swipe to Shift, Tap First Letter to Claim */}
           <BoardGrid
             board={activeBoard}
             goldTiles={activeGold}
@@ -465,7 +465,7 @@ export function App() {
                 </div>
               ) : (
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  Shift with arrows or swipe · tap <strong>first letter</strong> of any → or ↓ word
+                  Swipe rows or columns to shift · tap <strong>first letter</strong> of any → or ↓ word
                 </span>
               )}
             </div>

@@ -18,7 +18,7 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
         <div>
           <strong>1. Shifting (−{DEFAULT_ECONOMY.shiftCost} pt per shift)</strong>
           <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
-            <li>Tap any red edge arrow (<strong>◀ ▶ ▲ ▼</strong>) — or swipe directly on any row or column — to slide it with wraparound.</li>
+            <li><strong>Swipe left, right, up, or down</strong> directly across any row or column to slide it with wraparound.</li>
             <li>Each shift costs <strong>1 point</strong> (negative scores permitted).</li>
             <li>Use <strong>↶ Undo</strong> (or <strong>Reset</strong>) to step back any uncommitted shifts and refund all points.</li>
           </ul>
