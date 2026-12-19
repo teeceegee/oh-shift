@@ -397,7 +397,7 @@ export function App() {
     const summary = formatDailyShareSummary(state);
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Oh! Shift Daily', text: summary });
+        await navigator.share({ title: 'Shift Word Daily', text: summary });
         setShareCopied(true);
       } else {
         await navigator.clipboard.writeText(summary);
@@ -433,7 +433,7 @@ export function App() {
       {/* Top Masthead */}
       <header className="top-header">
         <div className="brand-group">
-          <h1 className="brand-title">Oh! Shift</h1>
+          <h1 className="brand-title">Shift Word</h1>
           <span
             className={`mode-badge ${state.mode === 'challenge' ? 'mode-badge--challenge' : ''}`}
           >

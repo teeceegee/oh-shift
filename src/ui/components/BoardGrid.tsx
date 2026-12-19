@@ -138,7 +138,7 @@ export function BoardGrid({
         className={`board-grid ${gridSize === 6 ? 'board-grid--six' : ''}`}
         style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)` }}
         role="grid"
-        aria-label={`Oh! Shift ${gridSize} by ${gridSize} letter board. Swipe a row or column to shift it, or tap the first letter of a word (or a blank wildcard tile) to claim it.`}
+        aria-label={`Shift Word ${gridSize} by ${gridSize} letter board. Swipe a row or column to shift it, or tap the first letter of a word (or a blank wildcard tile) to claim it.`}
         onPointerUp={handleGridPointerUp}
         onPointerCancel={() => {
           pointerStartRef.current = null;

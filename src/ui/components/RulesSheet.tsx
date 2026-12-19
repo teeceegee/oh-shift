@@ -7,7 +7,7 @@ interface RulesSheetProps {
 
 export function RulesSheet({ onClose }: RulesSheetProps) {
   return (
-    <BottomSheet title="How to Play Oh! Shift" onClose={onClose}>
+    <BottomSheet title="How to Play Shift Word" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.9rem', lineHeight: 1.5 }}>
         <p style={{ margin: 0 }}>
           <strong>Tactile 5×5 or 6×6 word-shifting:</strong> swipe rows and columns to align UK

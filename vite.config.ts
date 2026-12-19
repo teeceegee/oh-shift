@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
-        name: 'Oh! Shift — Word Deduction Puzzle',
-        short_name: 'Oh! Shift',
+        name: 'Shift Word — Word Deduction Puzzle',
+        short_name: 'Shift Word',
         description:
           'Offline-first 5×5 board-shifting word deduction game designed for iPhone and iPad.',
         lang: 'en-GB',

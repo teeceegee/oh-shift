@@ -51,7 +51,7 @@ describe('Oh! Shift v6 — Persistence, Save Codes & Daily Challenge', () => {
     }
 
     const summary = formatDailyShareSummary(state);
-    expect(summary).toContain('Oh! Shift · 2026-12-19');
+    expect(summary).toContain('Shift Word · 2026-12-19');
     expect(summary).not.toContain('Grid Tactician');
     expect(summary).not.toContain('Tile Explorer');
     expect(summary).toContain('https://teeceegee.github.io/oh-shift/');

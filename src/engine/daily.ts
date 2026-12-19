@@ -108,7 +108,7 @@ export function formatDailyShareSummary(state: GameState): string {
   if (state.stats.blankWordsFound > 0) badges.push(`${state.stats.blankWordsFound} ${TILE_BADGES.blank}`);
 
   const lines = [
-    `Oh! Shift · ${dateLabel}`,
+    `Shift Word · ${dateLabel}`,
     `${rank.emoji} ${state.score} pts`,
     '',
     mosaic,

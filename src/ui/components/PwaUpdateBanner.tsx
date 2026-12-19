@@ -22,8 +22,8 @@ export function PwaUpdateBanner() {
     >
       <span>
         {needRefresh
-          ? 'A new version of Oh! Shift is ready.'
-          : 'Oh! Shift is cached and ready for offline travel play.'}
+          ? 'A new version of Shift Word is ready.'
+          : 'Shift Word is cached and ready for offline travel play.'}
       </span>
       <div style={{ display: 'flex', gap: '6px' }}>
         {needRefresh && (
