@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getBundledDictionary } from './data/loadDictionary';
 import {
+  buildDailyEmojiMosaic,
   createDailyGame,
   createNewGame,
   DEFAULT_ECONOMY,
   dispatchAction,
   formatDailyShareSummary,
+  getDailyRank,
   getLocalDateKey,
   getStreakMultiplier,
   invertShift,
@@ -88,6 +90,7 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -359,10 +362,13 @@ export function App() {
     try {
       if (navigator.share) {
         await navigator.share({ title: 'Oh! Shift Daily', text: summary });
+        setShareCopied(true);
       } else {
         await navigator.clipboard.writeText(summary);
-        setToast({ text: 'Daily result copied to clipboard!', tone: 'bonus' });
+        setShareCopied(true);
+        setToast({ text: 'Daily share card copied — paste it into any chat!', tone: 'bonus' });
       }
+      window.setTimeout(() => setShareCopied(false), 2600);
     } catch {
       setToast({ text: 'Could not share result.', tone: 'error' });
     }
@@ -580,20 +586,31 @@ export function App() {
         </section>
       )}
 
-      {/* Daily Challenge Final Sweep Banner */}
+      {/* Daily Challenge Final Sweep & Share Card */}
       {state.dailyComplete && (
-        <section className="phase-complete-card" aria-label="Daily challenge summary">
-          <div>
-            <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>
-              Final Sweep! — {state.score} pts
+        <section className="daily-share-card" aria-label="Daily challenge summary">
+          <div className="daily-share-top">
+            <div>
+              <div className="daily-rank-line">
+                <span aria-hidden="true">{getDailyRank(state.score).emoji}</span>
+                <strong>{getDailyRank(state.score).title}</strong>
+                <span className="daily-rank-score">{state.score} pts</span>
+              </div>
+              <div className="daily-share-sub">
+                Final Sweep active — tap any remaining words on the grid, then share your card!
+              </div>
             </div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-              Tap any remaining words on the board (cleared tiles won’t respawn), then share!
-            </div>
+            <pre className="daily-mosaic-preview" aria-label="Spoiler-free emoji mosaic preview">
+              {buildDailyEmojiMosaic(state.savedWords)}
+            </pre>
           </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button type="button" className="btn-primary" onClick={handleShareDaily}>
-              Share Result
+          <div className="daily-share-actions">
+            <button
+              type="button"
+              className={`btn-share-daily ${shareCopied ? 'btn-share-daily--copied' : ''}`}
+              onClick={handleShareDaily}
+            >
+              {shareCopied ? '✓ Card Ready to Paste!' : '✨ Share Daily Card'}
             </button>
             <button
               type="button"

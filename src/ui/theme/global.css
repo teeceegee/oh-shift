@@ -1363,3 +1363,95 @@ button:disabled {
     animation: none;
   }
 }
+
+/* Imaginative Daily Share Card & Tactile Share Button */
+.daily-share-card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent-gold) 14%, var(--bg-surface)),
+    color-mix(in srgb, var(--state-exact-bg) 10%, var(--bg-surface))
+  );
+  border: 1.5px solid var(--accent-gold);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.daily-share-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.daily-rank-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+}
+
+.daily-rank-score {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-share-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.daily-mosaic-preview {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.daily-share-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-share-daily {
+  flex: 1;
+  min-width: 170px;
+  min-height: var(--touch-min);
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-gold));
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--accent-gold) 32%, transparent);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-share-daily:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--accent-gold) 42%, transparent);
+}
+
+.btn-share-daily:active {
+  transform: scale(0.97);
+}
+
+.btn-share-daily--copied {
+  background: var(--state-exact-bg);
+}

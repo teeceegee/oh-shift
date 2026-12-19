@@ -51,7 +51,8 @@ describe('Oh! Shift v6 — Persistence, Save Codes & Daily Challenge', () => {
     }
 
     const summary = formatDailyShareSummary(state);
-    expect(summary).toContain('Oh! Shift Daily (5×5) · 2026-12-19');
+    expect(summary).toContain('Oh! Shift Daily · 2026-12-19 🔀');
     expect(summary).toContain('25/25 shifts');
+    expect(summary).toContain('https://teeceegee.github.io/oh-shift/');
   });
 });
