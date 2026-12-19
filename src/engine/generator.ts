@@ -1,14 +1,14 @@
 import { cloneGrid } from './board';
 import {
-  BOARD_SIZE,
+  BLANK_TILE,
+  DEFAULT_ECONOMY,
   getLetterBoardCap,
+  getVowelBounds,
   LETTER_WEIGHTS,
-  MAX_BOARD_VOWELS,
-  MIN_BOARD_VOWELS,
   VOWELS,
 } from './config';
 import { createPrng, type Prng } from './prng';
-import type { Coord } from './types';
+import type { Coord, EconomyConfig, GameMode, GridSize } from './types';
 
 const VOWEL_WEIGHTS = LETTER_WEIGHTS.filter(([ch]) => VOWELS.has(ch));
 const CONSONANT_WEIGHTS = LETTER_WEIGHTS.filter(([ch]) => !VOWELS.has(ch));
@@ -17,16 +17,16 @@ function pickFromPool(
   prng: Prng,
   pool: ReadonlyArray<readonly [string, number]>,
   counts: Readonly<Record<string, number>>,
+  gridSize: GridSize,
   avoidLetter?: string,
 ): string {
-  // Filter pool to letters below their per-board cap
   const eligible = pool.filter(
-    ([ch]) => (counts[ch] ?? 0) < getLetterBoardCap(ch) && ch !== avoidLetter,
+    ([ch]) => (counts[ch] ?? 0) < getLetterBoardCap(ch, gridSize) && ch !== avoidLetter,
   );
   const activePool =
     eligible.length > 0
       ? eligible
-      : pool.filter(([ch]) => (counts[ch] ?? 0) < getLetterBoardCap(ch));
+      : pool.filter(([ch]) => (counts[ch] ?? 0) < getLetterBoardCap(ch, gridSize));
   const finalPool = activePool.length > 0 ? activePool : pool;
 
   const total = finalPool.reduce((sum, [, w]) => sum + w, 0);
@@ -38,39 +38,56 @@ function pickFromPool(
   return finalPool[0][0];
 }
 
-export function createEmptyGoldGrid(): boolean[][] {
-  return Array.from({ length: BOARD_SIZE }, () => new Array(BOARD_SIZE).fill(false));
+export function createEmptyNumberGrid(size: GridSize): number[][] {
+  return Array.from({ length: size }, () => new Array(size).fill(0));
 }
 
-export function countGoldTiles(goldTiles: readonly (readonly boolean[])[]): number {
+export function countNonZero(grid: readonly (readonly number[])[]): number {
   let count = 0;
-  for (let r = 0; r < BOARD_SIZE; r++) {
-    for (let c = 0; c < BOARD_SIZE; c++) {
-      if (goldTiles[r][c]) count++;
+  for (let r = 0; r < grid.length; r++) {
+    for (let c = 0; c < grid[r].length; c++) {
+      if (grid[r][c] !== 0) count++;
+    }
+  }
+  return count;
+}
+
+export function countBlankTiles(board: readonly (readonly string[])[]): number {
+  let count = 0;
+  for (let r = 0; r < board.length; r++) {
+    for (let c = 0; c < board[r].length; c++) {
+      if (board[r][c] === BLANK_TILE) count++;
     }
   }
   return count;
 }
 
 /**
- * Generates a balanced 5x5 starting board (8..11 vowels, per-letter caps enforced)
- * and places 1 initial 2x Gold Multiplier Tile.
+ * Generates a balanced 5x5 or 6x6 starting board with healthy vowel bounds,
+ * per-letter caps, an initial 2x Gold tile (timed in Challenge mode),
+ * and occasional starting Blank Wildcard / Fuse Hazard tiles in Challenge mode.
  */
-export function generateStartingBoard(seed: string): {
+export function generateStartingBoard(
+  seed: string,
+  gridSize: GridSize,
+  mode: GameMode,
+  config: EconomyConfig = DEFAULT_ECONOMY,
+): {
   board: string[][];
-  goldTiles: boolean[][];
+  goldTiles: number[][];
+  fuseTiles: number[][];
 } {
-  const prng = createPrng(`${seed}:start-board-v5`);
-  const board: string[][] = Array.from({ length: BOARD_SIZE }, () =>
-    new Array(BOARD_SIZE).fill(''),
+  const prng = createPrng(`${seed}:start-board-v6:${gridSize}`);
+  const board: string[][] = Array.from({ length: gridSize }, () =>
+    new Array(gridSize).fill(''),
   );
   const counts: Record<string, number> = {};
+  const bounds = getVowelBounds(gridSize);
   let vowels = 0;
 
-  // Fill all 25 cells in shuffled order so vowel clamping isn't biased to bottom rows
   const allCoords: Coord[] = [];
-  for (let r = 0; r < BOARD_SIZE; r++) {
-    for (let c = 0; c < BOARD_SIZE; c++) {
+  for (let r = 0; r < gridSize; r++) {
+    for (let c = 0; c < gridSize; c++) {
       allCoords.push({ row: r, col: c });
     }
   }
@@ -78,8 +95,8 @@ export function generateStartingBoard(seed: string): {
 
   for (let i = 0; i < order.length; i++) {
     const remainingSlots = order.length - i;
-    const needVowel = vowels + remainingSlots <= MIN_BOARD_VOWELS;
-    const forbidVowel = vowels >= MAX_BOARD_VOWELS;
+    const needVowel = vowels + remainingSlots <= bounds.min;
+    const forbidVowel = vowels >= bounds.max;
 
     const pool = needVowel
       ? VOWEL_WEIGHTS
@@ -87,57 +104,86 @@ export function generateStartingBoard(seed: string): {
         ? CONSONANT_WEIGHTS
         : LETTER_WEIGHTS;
 
-    const ch = pickFromPool(prng, pool, counts);
+    const ch = pickFromPool(prng, pool, counts, gridSize);
     board[order[i].row][order[i].col] = ch;
     counts[ch] = (counts[ch] ?? 0) + 1;
     if (VOWELS.has(ch)) vowels++;
   }
 
-  const goldTiles = createEmptyGoldGrid();
-  const goldSpot = prng.pick(allCoords);
-  goldTiles[goldSpot.row][goldSpot.col] = true;
+  const goldTiles = createEmptyNumberGrid(gridSize);
+  const fuseTiles = createEmptyNumberGrid(gridSize);
 
-  return { board, goldTiles };
+  const specials = prng.shuffle(allCoords);
+  const goldSpot = specials[0];
+  goldTiles[goldSpot.row][goldSpot.col] =
+    mode === 'challenge' ? config.challengeGoldLifetime : -1;
+
+  // Start Challenge (and 6x6) boards with 1 Blank Wildcard tile (avoiding vowels if at min bound)
+  if (mode === 'challenge' || gridSize === 6) {
+    const blankSpot =
+      specials.find((c) => !VOWELS.has(board[c.row][c.col]) && goldTiles[c.row][c.col] === 0) ??
+      specials[1];
+    board[blankSpot.row][blankSpot.col] = BLANK_TILE;
+  }
+
+  // Start Challenge mode with 1 Fuse Hazard tile for instant jeopardy
+  if (mode === 'challenge') {
+    const fuseSpot =
+      specials.find(
+        (c) => goldTiles[c.row][c.col] === 0 && board[c.row][c.col] !== BLANK_TILE,
+      ) ?? specials[2];
+    fuseTiles[fuseSpot.row][fuseSpot.col] = config.challengeFuseLifetime;
+  }
+
+  return { board, goldTiles, fuseTiles };
 }
 
 /**
  * Board-aware replacement generator:
- * Inspects the surviving non-cleared tiles on the 5x5 board and draws replacement
- * letters that keep total vowels strictly inside [8, 11] and prevent rare-letter clumping.
- * Also spawns a 2x Gold Tile when none are currently active on the board (or 20% roll up to 2).
+ * - Keeps vowels strictly inside bounds for 5x5 (8..11) or 6x6 (11..16).
+ * - Enforces per-letter caps to prevent rare-letter clumping.
+ * - Spawns 2x Gold tiles (permanent in Endless/Daily, expiring countdown in Challenge).
+ * - Occasionally spawns a Blank Wildcard tile (`*`, max 1 on board at once).
+ * - In Challenge mode, keeps occasional Fuse Hazard tiles active for tension.
  */
 export function applyBoardAwareReplacements(
   boardBefore: readonly (readonly string[])[],
-  goldBefore: readonly (readonly boolean[])[],
+  goldBefore: readonly (readonly number[])[],
+  fuseBefore: readonly (readonly number[])[],
   clearedCoords: readonly Coord[],
   seed: string,
   startCursor: number,
+  gridSize: GridSize,
+  mode: GameMode,
   finalSweepNoRespawn: boolean,
+  config: EconomyConfig = DEFAULT_ECONOMY,
 ): {
   boardAfter: string[][];
-  goldAfter: boolean[][];
+  goldAfter: number[][];
+  fuseAfter: number[][];
   nextCursor: number;
 } {
   const boardAfter = cloneGrid(boardBefore);
   const goldAfter = cloneGrid(goldBefore);
+  const fuseAfter = cloneGrid(fuseBefore);
 
-  // Clear matched slots first
   for (const { row, col } of clearedCoords) {
     boardAfter[row][col] = '';
-    goldAfter[row][col] = false;
+    goldAfter[row][col] = 0;
+    fuseAfter[row][col] = 0;
   }
 
   if (finalSweepNoRespawn) {
-    return { boardAfter, goldAfter, nextCursor: startCursor };
+    return { boardAfter, goldAfter, fuseAfter, nextCursor: startCursor };
   }
 
-  // Count surviving letters & vowels on the board
+  const bounds = getVowelBounds(gridSize);
   const counts: Record<string, number> = {};
   let vowels = 0;
-  for (let r = 0; r < BOARD_SIZE; r++) {
-    for (let c = 0; c < BOARD_SIZE; c++) {
+  for (let r = 0; r < gridSize; r++) {
+    for (let c = 0; c < gridSize; c++) {
       const ch = boardAfter[r][c];
-      if (!ch) continue;
+      if (!ch || ch === BLANK_TILE) continue;
       counts[ch] = (counts[ch] ?? 0) + 1;
       if (VOWELS.has(ch)) vowels++;
     }
@@ -148,11 +194,11 @@ export function applyBoardAwareReplacements(
     cursor += 1;
     const { row, col } = clearedCoords[i];
     const prevLetter = boardBefore[row][col];
-    const prng = createPrng(`${seed}:draw-v5:${cursor}`);
+    const prng = createPrng(`${seed}:draw-v6:${cursor}`);
 
     const remainingToFill = clearedCoords.length - i;
-    const needVowel = vowels + remainingToFill <= MIN_BOARD_VOWELS;
-    const forbidVowel = vowels >= MAX_BOARD_VOWELS;
+    const needVowel = vowels + remainingToFill <= bounds.min;
+    const forbidVowel = vowels >= bounds.max;
 
     const pool = needVowel
       ? VOWEL_WEIGHTS
@@ -160,19 +206,56 @@ export function applyBoardAwareReplacements(
         ? CONSONANT_WEIGHTS
         : LETTER_WEIGHTS;
 
-    const nextCh = pickFromPool(prng, pool, counts, prevLetter);
+    const nextCh = pickFromPool(prng, pool, counts, gridSize, prevLetter);
     boardAfter[row][col] = nextCh;
     counts[nextCh] = (counts[nextCh] ?? 0) + 1;
     if (VOWELS.has(nextCh)) vowels++;
   }
 
-  // Gold Multiplier Tile spawning: keep 1 active focal goal on the board (occasionally 2)
-  const existingGold = countGoldTiles(goldAfter);
-  const goldPrng = createPrng(`${seed}:gold-v5:${cursor}`);
-  if (clearedCoords.length > 0 && (existingGold === 0 || (existingGold === 1 && goldPrng.next() < 0.22))) {
-    const spot = goldPrng.pick(clearedCoords);
-    goldAfter[spot.row][spot.col] = true;
+  const specialPrng = createPrng(`${seed}:special-v6:${cursor}`);
+
+  // 1. Gold Multiplier Tile spawning
+  const existingGold = countNonZero(goldAfter);
+  if (
+    clearedCoords.length > 0 &&
+    (existingGold === 0 || (existingGold === 1 && specialPrng.next() < 0.22))
+  ) {
+    const spot = specialPrng.pick(clearedCoords);
+    goldAfter[spot.row][spot.col] =
+      mode === 'challenge' ? config.challengeGoldLifetime : -1;
   }
 
-  return { boardAfter, goldAfter, nextCursor: cursor };
+  // 2. Occasional Blank Wildcard tile (max 1 on board; avoids overwriting gold or dipping vowels below min)
+  const existingBlanks = countBlankTiles(boardAfter);
+  if (clearedCoords.length > 0 && existingBlanks === 0 && specialPrng.next() < 0.2) {
+    const nonGoldConsonants = clearedCoords.filter(
+      (c) => goldAfter[c.row][c.col] === 0 && !VOWELS.has(boardAfter[c.row][c.col]),
+    );
+    const pool =
+      nonGoldConsonants.length > 0
+        ? nonGoldConsonants
+        : vowels > bounds.min
+          ? clearedCoords.filter((c) => goldAfter[c.row][c.col] === 0)
+          : [];
+    if (pool.length > 0) {
+      const blankSpot = specialPrng.pick(pool);
+      boardAfter[blankSpot.row][blankSpot.col] = BLANK_TILE;
+    }
+  }
+
+  // 3. Challenge Mode Fuse Hazard spawning (keep 1 active)
+  if (mode === 'challenge' && clearedCoords.length > 0) {
+    const existingFuses = countNonZero(fuseAfter);
+    if (existingFuses === 0 && specialPrng.next() < 0.65) {
+      const candidates = clearedCoords.filter(
+        (c) => goldAfter[c.row][c.col] === 0 && boardAfter[c.row][c.col] !== BLANK_TILE,
+      );
+      if (candidates.length > 0) {
+        const fuseSpot = specialPrng.pick(candidates);
+        fuseAfter[fuseSpot.row][fuseSpot.col] = config.challengeFuseLifetime;
+      }
+    }
+  }
+
+  return { boardAfter, goldAfter, fuseAfter, nextCursor: cursor };
 }

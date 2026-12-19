@@ -12,14 +12,14 @@ export function SavedWordsList({ words, maxVisible = 16 }: SavedWordsListProps) 
     <section className="saved-words-section" aria-label="Saved words">
       <div className="section-heading">
         <span>Saved Words ({words.length})</span>
-        <span>Tap first letter to claim</span>
+        <span>Tap first letter · or + blank</span>
       </div>
 
       {visible.length === 0 ? (
         <p className="probe-empty">
-          <strong>Swipe</strong> any row or column to shift it, then tap the{' '}
-          <strong>first letter</strong> of any horizontal (→) or vertical (↓) word! Route words
-          through <strong>2× Gold Tiles</strong> for double points.
+          <strong>Swipe</strong> rows or columns to shift, then tap the <strong>first letter</strong> of
+          any → or ↓ word. Blank wildcard tiles (<strong>+</strong>) must cross both a horizontal
+          and vertical word — tap the blank tile to claim both!
         </p>
       ) : (
         <div className="saved-words-grid">
@@ -29,7 +29,7 @@ export function SavedWordsList({ words, maxVisible = 16 }: SavedWordsListProps) 
               className={`saved-word-chip ${
                 item.goldBonus
                   ? 'saved-word-chip--gold'
-                  : item.word.length === 5
+                  : item.word.length >= 5
                     ? 'saved-word-chip--five'
                     : ''
               }`}
@@ -38,6 +38,7 @@ export function SavedWordsList({ words, maxVisible = 16 }: SavedWordsListProps) 
               <span className="saved-word-meta">
                 +{item.score}
                 {item.goldBonus ? ' · 2×' : ''}
+                {item.blankUsed ? ' +' : ''}
                 {item.crossBonus ? ' ★' : ''}
               </span>
             </div>

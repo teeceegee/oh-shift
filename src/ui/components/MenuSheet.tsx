@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { DEFAULT_ECONOMY } from '../../engine';
-import type { GameMode, GameState, MinMatchLength } from '../../engine';
+import type { GameMode, GameState, GridSize, MinMatchLength } from '../../engine';
 import { decodeSaveCode, encodeSaveCode } from '../../storage/db';
 import { BottomSheet } from './BottomSheet';
 
 interface MenuSheetProps {
   state: GameState;
   todayKey: string;
-  onSwitchMode: (mode: 'solo' | 'daily') => void;
-  onStartNewEndless: (minMatchLength: MinMatchLength, customSeed?: string) => void;
+  onSwitchMode: (mode: GameMode) => void;
+  onStartNewGame: (mode: 'solo' | 'challenge', gridSize: GridSize, minMatchLength: MinMatchLength, customSeed?: string) => void;
   onImportState: (imported: GameState) => void;
   onClose: () => void;
 }
@@ -17,10 +17,14 @@ export function MenuSheet({
   state,
   todayKey,
   onSwitchMode,
-  onStartNewEndless,
+  onStartNewGame,
   onImportState,
   onClose,
 }: MenuSheetProps) {
+  const [targetMode, setTargetMode] = useState<'solo' | 'challenge'>(
+    state.mode === 'challenge' ? 'challenge' : 'solo',
+  );
+  const [gridSize, setGridSize] = useState<GridSize>(state.gridSize);
   const [minLen, setMinLen] = useState<MinMatchLength>(state.minMatchLength);
   const [customSeed, setCustomSeed] = useState('');
   const [importText, setImportText] = useState('');
@@ -49,17 +53,21 @@ export function MenuSheet({
   };
 
   const modeLabel = (m: GameMode) =>
-    m === 'daily' ? `Daily (${DEFAULT_ECONOMY.dailyShiftLimit} Shifts)` : 'Endless';
+    m === 'daily'
+      ? `Daily (${DEFAULT_ECONOMY.dailyShiftLimit} Shifts)`
+      : m === 'challenge'
+        ? 'Challenge'
+        : 'Endless';
 
   return (
     <BottomSheet title="Game Menu & Backup" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.9rem' }}>
         <section style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <div className="section-heading">
-            <span>Switch Mode</span>
+            <span>Resume Mode</span>
             <span>Active: {modeLabel(state.mode)}</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
             <button
               type="button"
               className={state.mode === 'solo' ? 'btn-primary' : 'btn-secondary'}
@@ -68,7 +76,17 @@ export function MenuSheet({
                 onClose();
               }}
             >
-              Endless (Unlimited)
+              Endless
+            </button>
+            <button
+              type="button"
+              className={state.mode === 'challenge' ? 'btn-warm' : 'btn-secondary'}
+              onClick={() => {
+                onSwitchMode('challenge');
+                onClose();
+              }}
+            >
+              Challenge
             </button>
             <button
               type="button"
@@ -78,8 +96,11 @@ export function MenuSheet({
                 onClose();
               }}
             >
-              Daily ({todayKey})
+              Daily
             </button>
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            Daily ({todayKey}) uses the shared 5×5 board &amp; 25 shifts.
           </div>
         </section>
 
@@ -93,7 +114,41 @@ export function MenuSheet({
           }}
         >
           <div className="section-heading">
-            <span>Start New Endless Board</span>
+            <span>Start New Game</span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+            <button
+              type="button"
+              className={targetMode === 'solo' ? 'btn-primary' : 'btn-secondary'}
+              onClick={() => setTargetMode('solo')}
+            >
+              Endless (Relaxed)
+            </button>
+            <button
+              type="button"
+              className={targetMode === 'challenge' ? 'btn-warm' : 'btn-secondary'}
+              onClick={() => setTargetMode('challenge')}
+            >
+              Challenge (Jeopardy)
+            </button>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+            <button
+              type="button"
+              className={gridSize === 5 ? 'btn-primary' : 'btn-secondary'}
+              onClick={() => setGridSize(5)}
+            >
+              5×5 Grid
+            </button>
+            <button
+              type="button"
+              className={gridSize === 6 ? 'btn-primary' : 'btn-secondary'}
+              onClick={() => setGridSize(6)}
+            >
+              6×6 Grid
+            </button>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
@@ -104,7 +159,7 @@ export function MenuSheet({
                 className={minLen === len ? 'btn-primary' : 'btn-secondary'}
                 onClick={() => setMinLen(len)}
               >
-                {len === 3 ? '3+ Casual' : len === 4 ? '4+ Standard' : '5 Only'}
+                {len === 3 ? '3+ Casual' : len === 4 ? '4+ Std' : '5 Only'}
               </button>
             ))}
           </div>
@@ -128,13 +183,13 @@ export function MenuSheet({
 
           <button
             type="button"
-            className="btn-primary"
+            className={targetMode === 'challenge' ? 'btn-warm' : 'btn-primary'}
             onClick={() => {
-              onStartNewEndless(minLen, customSeed.trim() || undefined);
+              onStartNewGame(targetMode, gridSize, minLen, customSeed.trim() || undefined);
               onClose();
             }}
           >
-            Start New Board
+            Start {gridSize}×{gridSize} {targetMode === 'challenge' ? 'Challenge Run' : 'Endless Board'}
           </button>
         </section>
 
@@ -151,7 +206,7 @@ export function MenuSheet({
             <span>Travel Save Backup</span>
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-            Auto-saves to IndexedDB after every move. Export an <code>OS5:</code> Save Code to
+            Auto-saves to IndexedDB after every move. Export an <code>OS6:</code> Save Code to
             transfer between iPhone and iPad.
           </div>
 
@@ -169,7 +224,7 @@ export function MenuSheet({
               type="text"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder="Paste OS5:... Save Code"
+              placeholder="Paste OS6:... Save Code"
               aria-label="Paste Save Code to import"
               style={{
                 flex: 1,

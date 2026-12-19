@@ -1,6 +1,6 @@
 import { useRef } from 'react';
-import { BOARD_SIZE, getLetterValue } from '../../engine';
-import type { Coord, ShiftOp } from '../../engine';
+import { BLANK_TILE, getLetterValue } from '../../engine';
+import type { Coord, GridSize, ShiftOp } from '../../engine';
 
 export interface ShiftAnimState {
   op: ShiftOp;
@@ -16,7 +16,9 @@ export interface FloatingScorePopup {
 
 interface BoardGridProps {
   board: readonly (readonly string[])[];
-  goldTiles: readonly (readonly boolean[])[];
+  goldTiles: readonly (readonly number[])[];
+  fuseTiles: readonly (readonly number[])[];
+  gridSize: GridSize;
   flashingCoords: readonly Coord[];
   freshCoords: readonly Coord[];
   shakingCoord: Coord | null;
@@ -28,11 +30,13 @@ interface BoardGridProps {
   onClaimAt: (coord: Coord) => void;
 }
 
-const COL_LABELS = ['A', 'B', 'C', 'D', 'E'];
+const COL_LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export function BoardGrid({
   board,
   goldTiles,
+  fuseTiles,
+  gridSize,
   flashingCoords,
   freshCoords,
   shakingCoord,
@@ -98,11 +102,11 @@ export function BoardGrid({
 
   return (
     <div className="board-well">
-      {/* Inner 5x5 Letter Tile Grid — swipe any row/col to shift, tap first letter to claim */}
       <div
-        className="board-grid"
+        className={`board-grid ${gridSize === 6 ? 'board-grid--six' : ''}`}
+        style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)` }}
         role="grid"
-        aria-label="Oh! Shift 5 by 5 letter board. Swipe a row or column to shift it, or tap the first letter of a word to claim it."
+        aria-label={`Oh! Shift ${gridSize} by ${gridSize} letter board. Swipe a row or column to shift it, or tap the first letter of a word (or a blank wildcard tile) to claim it.`}
         onPointerUp={handleGridPointerUp}
         onPointerCancel={() => {
           pointerStartRef.current = null;
@@ -115,8 +119,8 @@ export function BoardGrid({
               floatingPopup.gold ? 'floating-score-pill--gold' : ''
             }`}
             style={{
-              left: `${((floatingPopup.coord.col + 0.5) / BOARD_SIZE) * 100}%`,
-              top: `${((floatingPopup.coord.row + 0.35) / BOARD_SIZE) * 100}%`,
+              left: `${((floatingPopup.coord.col + 0.5) / gridSize) * 100}%`,
+              top: `${((floatingPopup.coord.row + 0.35) / gridSize) * 100}%`,
             }}
             aria-hidden="true"
           >
@@ -127,18 +131,27 @@ export function BoardGrid({
         {board.map((rowArr, r) =>
           rowArr.map((letter, c) => {
             const key = `${r}:${c}`;
-            const isBlank = !letter;
-            const isGold = !isBlank && Boolean(goldTiles[r]?.[c]);
+            const isEmpty = !letter;
+            const isWildcard = letter === BLANK_TILE;
+            const goldVal = isEmpty ? 0 : goldTiles[r]?.[c] ?? 0;
+            const isGold = goldVal !== 0;
+            const fuseVal = isEmpty ? 0 : fuseTiles[r]?.[c] ?? 0;
+            const isFuse = fuseVal > 0;
+            const isFuseUrgent = isFuse && fuseVal <= 2;
             const isFlashing = flashSet.has(key);
             const isFresh = freshSet.has(key);
             const isShaking = shakingCoord?.row === r && shakingCoord?.col === c;
             const slideClass = getSlideClass(r, c);
-            const pts = isBlank ? 0 : getLetterValue(letter);
+            const pts = isEmpty || isWildcard ? 0 : getLetterValue(letter);
 
             const classes = [
               'tile-btn',
-              isBlank ? 'tile-btn--blank' : '',
+              gridSize === 6 ? 'tile-btn--six' : '',
+              isEmpty ? 'tile-btn--blank' : '',
+              isWildcard ? 'tile-btn--wildcard' : '',
               isGold ? 'tile-btn--gold' : '',
+              isFuse ? 'tile-btn--fuse' : '',
+              isFuseUrgent ? 'tile-btn--fuse-urgent' : '',
               isFlashing ? 'tile-btn--flash' : '',
               isFresh ? 'tile-btn--fresh' : '',
               isShaking ? 'tile-btn--shake' : '',
@@ -150,19 +163,21 @@ export function BoardGrid({
             const animKey =
               slideClass && shiftAnim ? `${r}-${c}-s${shiftAnim.seq}` : `${r}-${c}`;
 
+            const ariaLabel = isEmpty
+              ? `Cleared tile, Row ${r + 1}, Column ${COL_LABELS[c]}`
+              : isWildcard
+                ? `Blank wildcard tile, must cross a horizontal and vertical word, Row ${r + 1}, Column ${COL_LABELS[c]}. Tap to claim both words.`
+                : `Letter ${letter} (${pts} ${pts === 1 ? 'point' : 'points'})${
+                    isGold ? (goldVal > 0 ? `, 2x Gold expires in ${goldVal} shifts` : ', 2x Gold') : ''
+                  }${isFuse ? `, Fuse hazard explodes in ${fuseVal} shifts` : ''}, Row ${r + 1}, Column ${COL_LABELS[c]}. Tap to claim word starting here or swipe to shift.`;
+
             return (
               <button
                 key={animKey}
                 type="button"
                 className={classes}
-                disabled={tilesDisabled || isBlank}
-                aria-label={
-                  isBlank
-                    ? `Cleared tile, Row ${r + 1}, Column ${COL_LABELS[c]}`
-                    : `Letter ${letter} (${pts} ${pts === 1 ? 'point' : 'points'})${
-                        isGold ? ', 2x Gold Multiplier' : ''
-                      }, Row ${r + 1}, Column ${COL_LABELS[c]}. Tap to claim word starting here or swipe to shift.`
-                }
+                disabled={tilesDisabled || isEmpty}
+                aria-label={ariaLabel}
                 onPointerDown={(e) => handleTilePointerDown(r, c, e)}
                 onClick={() => {
                   if (swipedRef.current) {
@@ -172,9 +187,25 @@ export function BoardGrid({
                   onClaimAt({ row: r, col: c });
                 }}
               >
-                {isGold && <span className="tile-gold-badge">2×</span>}
-                <span>{letter}</span>
-                {!isBlank && <span className="tile-points-sub">{pts}</span>}
+                {isGold && (
+                  <span className="tile-gold-badge">
+                    {goldVal > 0 ? `2×·${goldVal}` : '2×'}
+                  </span>
+                )}
+                {isFuse && (
+                  <span className="tile-fuse-badge" aria-hidden="true">
+                    {fuseVal}
+                  </span>
+                )}
+                {isWildcard ? (
+                  <span className="tile-wildcard-glyph" aria-hidden="true">
+                    +
+                  </span>
+                ) : (
+                  <span>{letter}</span>
+                )}
+                {!isEmpty && !isWildcard && <span className="tile-points-sub">{pts}</span>}
+                {isWildcard && <span className="tile-points-sub">★</span>}
               </button>
             );
           }),

@@ -1,7 +1,7 @@
 # Echopost Master Jira Tickets Registry
 
 * **Instance**: `https://echopost.atlassian.net`
-* **Last Synchronized**: `2026-12-19 10:17:15`
+* **Last Synchronized**: `2026-12-19 10:31:49`
 * **Sync Command**: `jira sync-map` (automatically updated on `create-issue`, `update-issue`, and `transition-issue`)
 
 ---
@@ -29,7 +29,7 @@
 | [BSP-17](https://echopost.atlassian.net/browse/BSP-17) | Task | **To Do** | Medium | BSP-2 | Conduct Governor Mock Inspection Q&A Walk-Through & Scenario Practice |
 | [BSP-19](https://echopost.atlassian.net/browse/BSP-19) | Task | **Done** | High | BSP-3 | Deploy DfE Explore Education Statistics API Skill (dfe-ees), AI Provenance Attribution & 2025/26 Live Data Discovery Dossier |
 
-## Project: `EVD` — Everyday (465 Tickets)
+## Project: `EVD` — Everyday (466 Tickets)
 
 | Key | Type | Status | Priority | Parent | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -498,3 +498,4 @@
 | [EVD-466](https://echopost.atlassian.net/browse/EVD-466) | Task | **Done** | Medium | - | Shada: Add Nightly humanity_db PostgreSQL Dump to Borg Backup & Clean Up Unit Ordering |
 | [EVD-467](https://echopost.atlassian.net/browse/EVD-467) | Bug | **Done** | Medium | - | Fix Praxis email and attachment categorisation, overwrites, and triage retry logic |
 | [EVD-468](https://echopost.atlassian.net/browse/EVD-468) | Task | **Done** | Medium | EVD-334 | Oh! Shift UX: Remove edge shift arrows and rely on direct grid swiping |
+| [EVD-469](https://echopost.atlassian.net/browse/EVD-469) | Task | **Done** | High | EVD-334 | Oh! Shift v6: Challenge Mode (Streaks, Expiring Gold, Fuse Hazards, Quotas, 3 Strikes), 6x6 Grid & Blank Wildcard Cross-Tiles |

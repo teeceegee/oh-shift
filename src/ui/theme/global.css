@@ -1219,3 +1219,147 @@ button:disabled {
     transform: translate(-50%, -65%);
   }
 }
+
+/* v6 6x6 Grid, Blank Wildcard (+), Fuse Hazards, Challenge HUD & Quota Bar */
+.mode-badge--challenge {
+  background: color-mix(in srgb, var(--accent-warm) 16%, var(--bg-surface-muted));
+  color: var(--accent-warm);
+}
+
+.hud-strip--four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.hud-value--strikes {
+  color: var(--accent-warm);
+  letter-spacing: 0.08em;
+}
+
+.hud-value--gold {
+  color: var(--accent-gold);
+}
+
+.challenge-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quota-bar-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quota-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.quota-track {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-muted);
+  overflow: hidden;
+}
+
+.quota-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-gold));
+  transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.phase-complete-card--danger {
+  border-color: var(--accent-warm);
+  background: color-mix(in srgb, var(--accent-warm) 11%, var(--bg-surface));
+}
+
+.board-grid--six {
+  gap: 6px;
+}
+
+.tile-btn--six {
+  min-width: 0;
+  min-height: 0;
+  font-size: clamp(1.08rem, 4.4vw, 1.52rem);
+  border-radius: 10px;
+}
+
+.tile-btn--six .tile-points-sub {
+  font-size: 0.5rem;
+  bottom: 2px;
+  right: 4px;
+}
+
+.tile-btn--six .tile-gold-badge {
+  font-size: 0.45rem;
+  top: 2px;
+  left: 3px;
+}
+
+.tile-btn--wildcard {
+  background: color-mix(in srgb, var(--accent-primary) 9%, var(--bg-tile));
+  border: 2px dashed var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.tile-wildcard-glyph {
+  font-family: var(--font-sans);
+  font-size: 1.5em;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.tile-btn--fuse {
+  border: 2px solid var(--accent-warm);
+  background: color-mix(in srgb, var(--accent-warm) 14%, var(--bg-tile));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent-warm) 65%, #7a2d18),
+    0 3px 10px color-mix(in srgb, var(--accent-warm) 20%, transparent);
+}
+
+.tile-fuse-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--accent-warm);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.54rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+@keyframes fusePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-warm) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-warm) 25%, transparent);
+  }
+}
+
+.tile-btn--fuse-urgent {
+  animation: fusePulse 900ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-btn--fuse-urgent {
+    animation: none;
+  }
+}

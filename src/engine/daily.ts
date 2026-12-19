@@ -1,7 +1,7 @@
 import { DEFAULT_ECONOMY } from './config';
 import type { CompactDictionary } from './dictionary';
 import { createNewGame } from './reducer';
-import type { GameState, MinMatchLength } from './types';
+import type { GameState, GridSize, MinMatchLength } from './types';
 
 export function getLocalDateKey(date: Date = new Date()): string {
   const y = date.getFullYear();
@@ -14,10 +14,12 @@ export function createDailyGame(
   dateKey: string,
   dict: CompactDictionary,
   minMatchLength: MinMatchLength = 4,
+  gridSize: GridSize = 5,
 ): GameState {
   return createNewGame({
     seed: `daily-${dateKey}`,
     mode: 'daily',
+    gridSize,
     minMatchLength,
     dict,
     gameId: `ohshift-daily-${dateKey}`,
@@ -27,8 +29,8 @@ export function createDailyGame(
 export function formatDailyShareSummary(state: GameState): string {
   const dateLabel = state.seed.replace(/^daily-/, '');
   return [
-    `Oh! Shift Daily · ${dateLabel}`,
+    `Oh! Shift Daily (${state.gridSize}×${state.gridSize}) · ${dateLabel}`,
     `Score: ${state.score} (${state.shiftsMade}/${DEFAULT_ECONOMY.dailyShiftLimit} shifts)`,
-    `Words: ${state.stats.totalWordsFound} · 5-Letter: ${state.stats.fiveLetterWords} · 2× Gold: ${state.stats.goldWordsFound} · Crosses: ${state.stats.crossWordsFound}`,
+    `Words: ${state.stats.totalWordsFound} · 2× Gold: ${state.stats.goldWordsFound} · Blanks: ${state.stats.blankWordsFound} · Crosses: ${state.stats.crossWordsFound}`,
   ].join('\n');
 }

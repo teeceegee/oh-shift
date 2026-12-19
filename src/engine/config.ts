@@ -1,7 +1,7 @@
-import type { EconomyConfig } from './types';
+import type { EconomyConfig, GridSize } from './types';
 
-export const SCHEMA_VERSION = 5;
-export const BOARD_SIZE = 5;
+export const SCHEMA_VERSION = 6;
+export const BLANK_TILE = '*';
 
 export const DEFAULT_ECONOMY: EconomyConfig = {
   shiftCost: 1,
@@ -9,14 +9,35 @@ export const DEFAULT_ECONOMY: EconomyConfig = {
   multThreeLetter: 2,
   multFourLetter: 4,
   multFiveLetter: 8,
+  multSixLetter: 12,
   goldMultiplier: 2,
   crossWordBonus: 30,
   dailyShiftLimit: 25,
+  // Challenge mode parameters
+  challengeGoldLifetime: 7,
+  challengeFuseLifetime: 8,
+  challengeFuseDefuseBonus: 30,
+  challengeFuseBlastPenalty: 50,
+  challengeMaxStrikes: 3,
+  challengeStreakWindow: 4,
+  challengeShiftsPerRound: 15,
+  challengeBaseQuota: 150,
+  challengeQuotaStep: 150,
+  challengeLeftoverShiftBonus: 5,
 };
 
 /**
- * Scrabble-inspired UK letter point values.
- * Turns rare letters (J, K, V, W, X, Z) into exciting high-scoring targets.
+ * Escalating streak multiplier for Challenge mode.
+ */
+export function getStreakMultiplier(streakCount: number): number {
+  if (streakCount >= 4) return 3;
+  if (streakCount === 3) return 2;
+  if (streakCount === 2) return 1.5;
+  return 1;
+}
+
+/**
+ * Scrabble-inspired UK letter point values. Blank wildcard (*) is worth 0 pts.
  */
 export const LETTER_VALUES: Readonly<Record<string, number>> = {
   A: 1,
@@ -48,14 +69,15 @@ export const LETTER_VALUES: Readonly<Record<string, number>> = {
 };
 
 export function getLetterValue(letter: string): number {
+  if (!letter || letter === BLANK_TILE) return 0;
   return LETTER_VALUES[letter.toUpperCase()] ?? 0;
 }
 
 /**
- * Per-letter maximum simultaneous copies allowed on the 5x5 board
- * so rare letters never clump and vowels never monopolise a single letter.
+ * Per-letter maximum simultaneous copies allowed on the board.
+ * Slightly relaxed on 6x6 grids while keeping rare letters capped at 1.
  */
-export const LETTER_BOARD_CAPS: Readonly<Record<string, number>> = {
+const BASE_LETTER_CAPS: Readonly<Record<string, number>> = {
   J: 1,
   X: 1,
   Z: 1,
@@ -74,12 +96,22 @@ export const LETTER_BOARD_CAPS: Readonly<Record<string, number>> = {
   U: 3,
 };
 
-export function getLetterBoardCap(letter: string): number {
-  return LETTER_BOARD_CAPS[letter] ?? 3;
+export function getLetterBoardCap(letter: string, gridSize: GridSize = 5): number {
+  const base = BASE_LETTER_CAPS[letter] ?? 3;
+  if (gridSize === 6) {
+    if (base === 1) return 1;
+    return base + 1;
+  }
+  return base;
+}
+
+export function getVowelBounds(gridSize: GridSize): { min: number; max: number } {
+  if (gridSize === 6) return { min: 11, max: 16 };
+  return { min: 8, max: 11 };
 }
 
 /**
- * Balanced UK English letter weights tuned for 5x5 horizontal/vertical word building.
+ * Balanced UK English letter weights tuned for 5x5 / 6x6 horizontal/vertical word building.
  */
 export const LETTER_WEIGHTS: ReadonlyArray<readonly [string, number]> = [
   ['E', 12],
@@ -110,5 +142,3 @@ export const LETTER_WEIGHTS: ReadonlyArray<readonly [string, number]> = [
 ];
 
 export const VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
-export const MIN_BOARD_VOWELS = 8;
-export const MAX_BOARD_VOWELS = 11;

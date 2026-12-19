@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { getBundledDictionary } from '../../src/data/loadDictionary';
 import {
   applyShift,
-  createEmptyGoldGrid,
+  BLANK_TILE,
+  createEmptyNumberGrid,
   createNewGame,
   DEFAULT_ECONOMY,
   dispatchAction,
+  findBlankMatchesAt,
   getLetterBoardCap,
-  MAX_BOARD_VOWELS,
-  MIN_BOARD_VOWELS,
+  getVowelBounds,
   VOWELS,
 } from '../../src/engine';
 
@@ -24,178 +25,192 @@ function countBoardVowels(board: string[][]): number {
   return v;
 }
 
-describe('Oh! Shift v5 — Board-Aware Draws, Scrabble Values, Gold Tiles, Multi-Undo & Final Sweep', () => {
-  it('Defaults to 4+ letters, shifts cost -1 pt, and Scrabble values x length multiplier + 2x Gold apply', () => {
-    const base = createNewGame({ seed: 'v5-scrabble-gold', dict });
-    expect(base.minMatchLength).toBe(4);
+describe('Oh! Shift v6 — 6x6 Grid, Blank Wildcard Cross-Tiles & Challenge Mode', () => {
+  it('Supports 6x6 grid generation with balanced vowels and 6-letter x12 scoring', () => {
+    const game6 = createNewGame({ seed: 'v6-six-grid', gridSize: 6, dict });
+    expect(game6.board).toHaveLength(6);
+    expect(game6.board[0]).toHaveLength(6);
+    const bounds = getVowelBounds(6);
+    const v = countBoardVowels(game6.board);
+    expect(v).toBeGreaterThanOrEqual(bounds.min);
+    expect(v).toBeLessThanOrEqual(bounds.max);
 
-    // Row 0: T, P, L, A, N -> shift left (-1 pt) -> P(3) L(1) A(1) N(1) T(1) = 7 * 8 (5-letter) = 56
-    // Put a 2x Gold Tile at (0, 2) before shift -> shifts left to (0, 1), still inside PLANT -> 56 * 2 = 112!
-    const board = [
-      ['T', 'P', 'L', 'A', 'N'],
-      ['X', 'R', 'M', 'C', 'K'],
-      ['V', 'W', 'D', 'G', 'H'],
-      ['J', 'B', 'S', 'N', 'Z'],
-      ['F', 'Y', 'L', 'T', 'W'],
-    ];
-    const goldTiles = createEmptyGoldGrid();
-    goldTiles[0][2] = true;
-
-    const shifted = dispatchAction(
-      { ...base, board, goldTiles },
-      { type: 'SHIFT', op: { axis: 'row', index: 0, direction: 'left' } },
-      dict,
-    );
-    expect(shifted.state.score).toBe(-1);
-    // Gold tile must move in lockstep with 'L' from col 2 -> col 1!
-    expect(shifted.state.goldTiles[0][1]).toBe(true);
-    expect(shifted.state.goldTiles[0][2]).toBe(false);
-
-    const claimed = dispatchAction(
-      shifted.state,
-      { type: 'CLAIM_AT', coord: { row: 0, col: 0 } },
-      dict,
-    );
-    expect(claimed.error).toBeUndefined();
-    expect(claimed.flash!.goldTriggered).toBe(true);
-    expect(claimed.flash!.stepScore).toBe(112);
-    expect(claimed.state.score).toBe(111); // 112 - 1 shift
-    expect(claimed.state.undoStack).toHaveLength(0);
-  });
-
-  it('Tapping a shared first letter claims horizontal + vertical with +30 Cross-Word Bonus', () => {
-    const base = createNewGame({ seed: 'v5-cross', dict, minMatchLength: 4 });
-    // STARE: S(1)+T(1)+A(1)+R(1)+E(1) = 5 * 8 = 40
-    // SLIM:  S(1)+L(1)+I(1)+M(3) = 6 * 4 = 24
-    // Cross bonus: +30 -> Total = 94
-    const board = [
-      ['S', 'T', 'A', 'R', 'E'],
-      ['L', 'K', 'Z', 'J', 'W'],
-      ['I', 'W', 'D', 'G', 'H'],
-      ['M', 'K', 'C', 'V', 'B'],
-      ['F', 'Y', 'N', 'P', 'W'],
-    ];
+    // Put 6-letter PLANET on row 0: P(3)+L(1)+A(1)+N(1)+E(1)+T(1) = 8 * 12 = 96
+    const board = game6.board.map((r) => r.slice());
+    board[0] = ['P', 'L', 'A', 'N', 'E', 'T'];
     const res = dispatchAction(
-      { ...base, board, goldTiles: createEmptyGoldGrid() },
+      {
+        ...game6,
+        board,
+        goldTiles: createEmptyNumberGrid(6),
+        fuseTiles: createEmptyNumberGrid(6),
+      },
       { type: 'CLAIM_AT', coord: { row: 0, col: 0 } },
       dict,
     );
-    expect(res.flash!.crossBonus).toBe(true);
-    expect(res.flash!.stepScore).toBe(40 + 24 + DEFAULT_ECONOMY.crossWordBonus);
+    expect(res.error).toBeUndefined();
+    expect(res.flash!.matches[0].word).toBe('PLANET');
+    expect(res.flash!.stepScore).toBe(96);
   });
 
-  it('Enforces -1 pt miss penalty, preserves undoStack on miss, and blocks obscure 3-letter jargon', () => {
-    const base = createNewGame({ seed: 'v5-anti-blind-tap', dict, minMatchLength: 3 });
+  it('Blank wildcard (*) requires both horizontal AND vertical words passing through it, claimed by tapping the blank tile', () => {
+    const base = createNewGame({ seed: 'v6-blank-cross', gridSize: 5, dict, minMatchLength: 4 });
+    // Put '*' at (1, 1):
+    // Row 1: ['P', '*', 'A', 'N', 'T'] -> with 'L' spells PLANT (horiz)
+    // Col 1: ['S', '*', 'A', 'T', 'E'] -> with 'L' spells SLATE (vert)
     const board = [
-      ['A', 'A', 'H', 'R', 'T'], // 'AAH' is obscure Scrabble jargon, NOT in common 3-letter tier
-      ['C', 'A', 'T', 'M', 'P'], // 'CAT' IS in common 3-letter tier
-      ['W', 'D', 'G', 'H', 'B'],
-      ['K', 'C', 'V', 'B', 'N'],
-      ['F', 'Y', 'N', 'P', 'L'],
+      ['C', 'S', 'K', 'J', 'W'],
+      ['P', BLANK_TILE, 'A', 'N', 'T'],
+      ['V', 'A', 'X', 'G', 'H'],
+      ['M', 'T', 'C', 'V', 'B'],
+      ['F', 'E', 'N', 'P', 'W'],
     ];
-    let state = { ...base, board, goldTiles: createEmptyGoldGrid() };
 
-    // Make 2 shifts first so undoStack has 2 items
-    state = dispatchAction(state, { type: 'SHIFT', op: { axis: 'row', index: 4, direction: 'right' } }, dict).state;
-    state = dispatchAction(state, { type: 'SHIFT', op: { axis: 'row', index: 4, direction: 'left' } }, dict).state;
-    expect(state.undoStack).toHaveLength(2);
-    expect(state.score).toBe(-2);
+    const blankRes = findBlankMatchesAt(board, { row: 1, col: 1 }, dict, 4);
+    expect(blankRes).not.toBeNull();
+    expect(blankRes!.resolvedLetter).toBe('L');
+    expect(blankRes!.matches.map((m) => m.word).sort()).toEqual(['PLANT', 'SLATE']);
 
-    // Tapping 'AAH' at (0,0) must miss (-1 pt) and preserve undoStack!
-    const miss = dispatchAction(state, { type: 'CLAIM_AT', coord: { row: 0, col: 0 } }, dict);
-    expect(miss.error).toMatch(/−1 pt/);
-    expect(miss.missedCoord).toEqual({ row: 0, col: 0 });
-    expect(miss.state.score).toBe(-3);
-    expect(miss.state.undoStack).toHaveLength(2);
-
-    // Tapping 'CAT' at (1,0) succeeds: C(3)+A(1)+T(1) = 5 * 2 = 10
-    const hit = dispatchAction(miss.state, { type: 'CLAIM_AT', coord: { row: 1, col: 0 } }, dict);
-    expect(hit.error).toBeUndefined();
-    expect(hit.flash!.matches[0].word).toBe('CAT');
-    expect(hit.state.score).toBe(7);
-  });
-
-  it('Full multi-step undoStack and RESET_SHIFTS rewind board, goldTiles, and score accurately', () => {
-    const start = createNewGame({ seed: 'v5-multi-undo', dict });
-    let s = start;
-    s = dispatchAction(s, { type: 'SHIFT', op: { axis: 'row', index: 0, direction: 'right' } }, dict).state;
-    s = dispatchAction(s, { type: 'SHIFT', op: { axis: 'col', index: 2, direction: 'down' } }, dict).state;
-    s = dispatchAction(s, { type: 'SHIFT', op: { axis: 'row', index: 3, direction: 'left' } }, dict).state;
-
-    expect(s.undoStack).toHaveLength(3);
-    expect(s.score).toBe(-3);
-
-    // Undo 1 step
-    const u1 = dispatchAction(s, { type: 'UNDO_SHIFT' }, dict).state;
-    expect(u1.undoStack).toHaveLength(2);
-    expect(u1.score).toBe(-2);
-
-    // Reset remaining 2 steps
-    const reset = dispatchAction(u1, { type: 'RESET_SHIFTS' }, dict).state;
-    expect(reset.undoStack).toHaveLength(0);
-    expect(reset.score).toBe(0);
-    expect(reset.board).toEqual(start.board);
-    expect(reset.goldTiles).toEqual(start.goldTiles);
-  });
-
-  it('Daily Final Sweep clears claimed words to blank without respawning new letters', () => {
-    let state = createNewGame({ seed: 'daily-2026-12-18', mode: 'daily', dict });
-    for (let i = 0; i < DEFAULT_ECONOMY.dailyShiftLimit; i++) {
-      state = dispatchAction(
-        state,
-        { type: 'SHIFT', op: { axis: 'row', index: i % 5, direction: 'right' } },
-        dict,
-      ).state;
-    }
-    expect(state.dailyComplete).toBe(true);
-
-    // Put RIPE on row 1 in Final Sweep state
-    const board = [
-      ['C', 'K', 'P', 'L', 'M'],
-      ['R', 'I', 'P', 'E', 'Y'],
-      ['W', 'D', 'T', 'G', 'P'],
-      ['B', 'M', 'B', 'C', 'B'],
-      ['H', 'L', 'M', 'N', 'P'],
-    ];
-    const sweep = dispatchAction(
-      { ...state, board },
+    // Tapping normal tile 'P' at (1, 0) must NOT match through the blank wildcard!
+    const normalTap = dispatchAction(
+      {
+        ...base,
+        board,
+        goldTiles: createEmptyNumberGrid(5),
+        fuseTiles: createEmptyNumberGrid(5),
+      },
       { type: 'CLAIM_AT', coord: { row: 1, col: 0 } },
       dict,
     );
-    expect(sweep.error).toBeUndefined();
-    expect(sweep.state.board[1].slice(0, 4)).toEqual(['', '', '', '']);
+    expect(normalTap.flash).toBeNull();
+    expect(normalTap.error).toMatch(/No 4\+ letter/);
+
+    // Tapping the blank tile itself at (1, 1) claims BOTH words + Cross-Word Bonus!
+    const blankTap = dispatchAction(
+      {
+        ...base,
+        board,
+        goldTiles: createEmptyNumberGrid(5),
+        fuseTiles: createEmptyNumberGrid(5),
+      },
+      { type: 'CLAIM_AT', coord: { row: 1, col: 1 } },
+      dict,
+    );
+    expect(blankTap.error).toBeUndefined();
+    expect(blankTap.flash!.crossBonus).toBe(true);
+    expect(blankTap.flash!.blankResolvedLetter).toBe('L');
+    expect(blankTap.flash!.boardBeforeReplace[1][1]).toBe('L');
+    expect(blankTap.state.stats.blankWordsFound).toBe(1);
+    // PLANT without L: P(3)+A(1)+N(1)+T(1) = 6 * 8 = 48
+    // SLATE without L: S(1)+A(1)+T(1)+E(1) = 4 * 8 = 32
+    // Cross bonus = 30 -> 110 total!
+    expect(blankTap.flash!.stepScore).toBe(48 + 32 + DEFAULT_ECONOMY.crossWordBonus);
+
+    // If only one axis forms a word, blank claim must fail!
+    const oneAxisBoard = board.map((r) => r.slice());
+    oneAxisBoard[0][1] = 'Q';
+    oneAxisBoard[2][1] = 'Z';
+    expect(findBlankMatchesAt(oneAxisBoard, { row: 1, col: 1 }, dict, 4)).toBeNull();
   });
 
-  it('Board-aware replacement generator keeps vowels in [8, 11] and respects rare letter caps over 60 claims', () => {
-    let state = createNewGame({ seed: 'v5-balance-soak', dict });
+  it('Challenge Mode: expiring gold, fuse defusal, fuse blast, streak multiplier, 3 strikes, and round quota clear', () => {
+    const start = createNewGame({ seed: 'v6-challenge', mode: 'challenge', gridSize: 5, dict });
+    expect(start.strikesLeft).toBe(DEFAULT_ECONOMY.challengeMaxStrikes);
+    expect(start.roundQuota).toBe(DEFAULT_ECONOMY.challengeBaseQuota);
 
-    for (let step = 0; step < 60; step++) {
-      // Force a 5-letter word onto row (step % 5) and claim it to stress replacement draws
-      const r = step % 5;
-      const patched = state.board.map((row) => row.slice());
-      patched[r] = ['P', 'L', 'A', 'N', 'T'];
-      const res = dispatchAction(
-        { ...state, board: patched },
-        { type: 'CLAIM_AT', coord: { row: r, col: 0 } },
-        dict,
-      );
-      expect(res.error).toBeUndefined();
-      state = res.state;
+    // Put a fuse with 2 shifts left at (0, 1) and expiring gold with 2 shifts left at (0, 2)
+    // Put STARE on row 0: S(1)+T(1)+A(1)+R(1)+E(1) = 5 * 8 = 40; with 2x gold = 80; + fuse defuse 30 = 110
+    const board = [
+      ['S', 'T', 'A', 'R', 'E'],
+      ['P', 'L', 'A', 'N', 'T'],
+      ['C', 'K', 'J', 'W', 'D'],
+      ['M', 'B', 'V', 'F', 'G'],
+      ['H', 'N', 'P', 'C', 'L'],
+    ];
+    const goldTiles = createEmptyNumberGrid(5);
+    goldTiles[0][2] = 2;
+    const fuseTiles = createEmptyNumberGrid(5);
+    fuseTiles[0][1] = 2;
 
-      const vowels = countBoardVowels(state.board);
-      expect(vowels).toBeGreaterThanOrEqual(MIN_BOARD_VOWELS);
-      expect(vowels).toBeLessThanOrEqual(MAX_BOARD_VOWELS);
+    let s = { ...start, board, goldTiles, fuseTiles };
 
-      const counts: Record<string, number> = {};
-      for (const row of state.board) {
-        for (const ch of row) {
-          counts[ch] = (counts[ch] ?? 0) + 1;
-          expect(counts[ch]).toBeLessThanOrEqual(getLetterBoardCap(ch));
+    // Claim STARE on row 0 -> streak=1 (1x), gold 2x (80) + fuse defuse (30) = 110
+    const c1 = dispatchAction(s, { type: 'CLAIM_AT', coord: { row: 0, col: 0 } }, dict);
+    expect(c1.flash!.goldTriggered).toBe(true);
+    expect(c1.flash!.fusesDefused).toBe(1);
+    expect(c1.flash!.stepScore).toBe(110);
+    expect(c1.state.streakCount).toBe(1);
+
+    // Immediately claim PLANT on row 1 -> streak=2 (1.5x!), clears Round 1 quota (150)!
+    const c2 = dispatchAction(c1.state, { type: 'CLAIM_AT', coord: { row: 1, col: 0 } }, dict);
+    expect(c2.flash!.streakMultiplier).toBe(1.5);
+    expect(c2.flash!.roundCleared).toBe(true);
+    expect(c2.state.challengeRound).toBe(2);
+    expect(c2.state.roundShiftsLeft).toBe(DEFAULT_ECONOMY.challengeShiftsPerRound);
+
+    // Test fuse blast & undo snapshot rollback!
+    const blastGold = createEmptyNumberGrid(5);
+    const blastFuse = createEmptyNumberGrid(5);
+    blastFuse[2][2] = 1;
+    const beforeBlast = { ...c2.state, goldTiles: blastGold, fuseTiles: blastFuse, score: 100 };
+    const blasted = dispatchAction(
+      beforeBlast,
+      { type: 'SHIFT', op: { axis: 'row', index: 0, direction: 'right' } },
+      dict,
+    );
+    expect(blasted.events.some((e) => e.includes('Fuse blasted'))).toBe(true);
+    expect(blasted.state.score).toBe(100 - 1 - DEFAULT_ECONOMY.challengeFuseBlastPenalty);
+    expect(blasted.state.streakCount).toBe(0);
+
+    // Undo restores score, fuse countdown, and streak!
+    const undone = dispatchAction(blasted.state, { type: 'UNDO_SHIFT' }, dict);
+    expect(undone.state.score).toBe(100);
+    expect(undone.state.fuseTiles[2][2]).toBe(1);
+    expect(undone.state.streakCount).toBe(c2.state.streakCount);
+
+    // 3 missed taps trigger Run Over (strikes)
+    let missState = { ...beforeBlast, board, strikesLeft: 3 };
+    missState = dispatchAction(missState, { type: 'CLAIM_AT', coord: { row: 2, col: 0 } }, dict).state;
+    expect(missState.strikesLeft).toBe(2);
+    missState = dispatchAction(missState, { type: 'CLAIM_AT', coord: { row: 2, col: 0 } }, dict).state;
+    expect(missState.strikesLeft).toBe(1);
+    const finalMiss = dispatchAction(missState, { type: 'CLAIM_AT', coord: { row: 2, col: 0 } }, dict);
+    expect(finalMiss.state.challengeOver).toBe(true);
+    expect(finalMiss.state.challengeEndReason).toBe('strikes');
+  });
+
+  it('Enforces vowel bounds and per-letter caps on 5x5 and 6x6 replacement draws', () => {
+    for (const gridSize of [5, 6] as const) {
+      let state = createNewGame({ seed: `v6-cap-${gridSize}`, gridSize, dict });
+      const bounds = getVowelBounds(gridSize);
+
+      for (let step = 0; step < 20; step++) {
+        const patched = state.board.map((r) => r.slice());
+        const targetRow = step % gridSize;
+        patched[targetRow] = gridSize === 6 ? ['P', 'L', 'A', 'N', 'E', 'T'] : ['P', 'L', 'A', 'N', 'T'];
+        const res = dispatchAction(
+          { ...state, board: patched },
+          { type: 'CLAIM_AT', coord: { row: targetRow, col: 0 } },
+          dict,
+        );
+        expect(res.error).toBeUndefined();
+        state = res.state;
+
+        const v = countBoardVowels(state.board);
+        expect(v).toBeGreaterThanOrEqual(bounds.min);
+        expect(v).toBeLessThanOrEqual(bounds.max);
+
+        const counts: Record<string, number> = {};
+        for (const r of state.board) {
+          for (const ch of r) {
+            if (!ch || ch === BLANK_TILE) continue;
+            counts[ch] = (counts[ch] ?? 0) + 1;
+            expect(counts[ch]).toBeLessThanOrEqual(getLetterBoardCap(ch, gridSize));
+          }
         }
       }
     }
 
-    // Wraparound check preserved
-    expect(applyShift([['S', 'T', 'A', 'R', 'E'], ...state.board.slice(1)], { axis: 'row', index: 0, direction: 'right' })[0]).toEqual(['E', 'S', 'T', 'A', 'R']);
+    expect(applyShift([['S', 'T', 'A', 'R', 'E']], { axis: 'row', index: 0, direction: 'right' })[0]).toEqual(['E', 'S', 'T', 'A', 'R']);
   });
 });

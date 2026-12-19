@@ -1,21 +1,23 @@
 import { SCHEMA_VERSION } from '../engine/config';
-import type { GameMode, GameState, MinMatchLength } from '../engine/types';
+import type { GameMode, GameState, GridSize, MinMatchLength } from '../engine/types';
 
 const DB_NAME = 'oh-shift-db';
 const DB_VERSION = 1;
 const STORE_SAVES = 'saves';
 const STORE_META = 'meta';
-const META_KEY_RECORDS = 'lifetime_records_v5';
+const META_KEY_RECORDS = 'lifetime_records_v6';
 
 export interface RunSummary {
   gameId: string;
   mode: GameMode;
+  gridSize: GridSize;
   minMatchLength: MinMatchLength;
   seed: string;
   score: number;
   shiftsMade: number;
   wordsFound: number;
-  fiveLetterWords: number;
+  challengeRound: number;
+  blankWordsFound: number;
   goldWordsFound: number;
   crossWordsFound: number;
   savedAt: string;
@@ -24,9 +26,10 @@ export interface RunSummary {
 export interface LifetimeRecords {
   bestEndlessScore: number;
   bestDailyScore: number;
+  bestChallengeScore: number;
+  bestChallengeRound: number;
+  bestStreakEver: number;
   bestSingleClaimEver: number;
-  totalGoldWordsEver: number;
-  totalCrossWordsEver: number;
   dailiesCompleted: string[];
   recentRuns: RunSummary[];
 }
@@ -35,9 +38,10 @@ export function createEmptyRecords(): LifetimeRecords {
   return {
     bestEndlessScore: 0,
     bestDailyScore: 0,
+    bestChallengeScore: 0,
+    bestChallengeRound: 1,
+    bestStreakEver: 0,
     bestSingleClaimEver: 0,
-    totalGoldWordsEver: 0,
-    totalCrossWordsEver: 0,
     dailiesCompleted: [],
     recentRuns: [],
   };
@@ -121,6 +125,7 @@ export function getSaveSlotKey(mode: GameMode, seed: string): string {
     const dateKey = seed.replace(/^daily-/, '');
     return `daily:${dateKey}`;
   }
+  if (mode === 'challenge') return 'challenge';
   return 'solo';
 }
 
@@ -135,7 +140,8 @@ export async function loadGameState(slot: string): Promise<GameState | null> {
   if (
     loaded.schemaVersion !== SCHEMA_VERSION ||
     !Array.isArray(loaded.board) ||
-    !Array.isArray(loaded.goldTiles)
+    !Array.isArray(loaded.goldTiles) ||
+    !Array.isArray(loaded.fuseTiles)
   ) {
     return null;
   }
@@ -160,9 +166,16 @@ export async function recordGameSnapshot(state: GameState): Promise<LifetimeReco
       state.mode === 'daily'
         ? Math.max(current.bestDailyScore, state.score)
         : current.bestDailyScore,
+    bestChallengeScore:
+      state.mode === 'challenge'
+        ? Math.max(current.bestChallengeScore, state.score)
+        : current.bestChallengeScore,
+    bestChallengeRound:
+      state.mode === 'challenge'
+        ? Math.max(current.bestChallengeRound, state.challengeRound)
+        : current.bestChallengeRound,
+    bestStreakEver: Math.max(current.bestStreakEver, state.stats.bestStreak),
     bestSingleClaimEver: Math.max(current.bestSingleClaimEver, state.stats.bestSingleClaim),
-    totalGoldWordsEver: Math.max(current.totalGoldWordsEver, state.stats.goldWordsFound),
-    totalCrossWordsEver: Math.max(current.totalCrossWordsEver, state.stats.crossWordsFound),
     dailiesCompleted:
       state.mode === 'daily' && state.dailyComplete
         ? Array.from(new Set([...current.dailiesCompleted, state.seed.replace(/^daily-/, '')])).sort()
@@ -178,12 +191,14 @@ function upsertRunSummary(runs: readonly RunSummary[], state: GameState): RunSum
   const summary: RunSummary = {
     gameId: state.gameId,
     mode: state.mode,
+    gridSize: state.gridSize,
     minMatchLength: state.minMatchLength,
     seed: state.seed,
     score: state.score,
     shiftsMade: state.shiftsMade,
     wordsFound: state.stats.totalWordsFound,
-    fiveLetterWords: state.stats.fiveLetterWords,
+    challengeRound: state.challengeRound,
+    blankWordsFound: state.stats.blankWordsFound,
     goldWordsFound: state.stats.goldWordsFound,
     crossWordsFound: state.stats.crossWordsFound,
     savedAt: state.updatedAt,
@@ -193,7 +208,7 @@ function upsertRunSummary(runs: readonly RunSummary[], state: GameState): RunSum
   return [summary, ...filtered].slice(0, 20);
 }
 
-const SAVE_CODE_PREFIX = 'OS5:';
+const SAVE_CODE_PREFIX = 'OS6:';
 
 export function encodeSaveCode(state: GameState): string {
   const json = JSON.stringify(state);
@@ -209,7 +224,7 @@ export function encodeSaveCode(state: GameState): string {
 export function decodeSaveCode(code: string): { state?: GameState; error?: string } {
   const trimmed = code.trim();
   if (!trimmed.startsWith(SAVE_CODE_PREFIX)) {
-    return { error: 'Invalid Save Code prefix (expected OS5:...)' };
+    return { error: 'Invalid Save Code prefix (expected OS6:...)' };
   }
 
   try {
@@ -227,8 +242,9 @@ export function decodeSaveCode(code: string): { state?: GameState; error?: strin
       parsed.schemaVersion !== SCHEMA_VERSION ||
       typeof parsed.seed !== 'string' ||
       !Array.isArray(parsed.board) ||
-      parsed.board.length !== 5 ||
+      (parsed.board.length !== 5 && parsed.board.length !== 6) ||
       !Array.isArray(parsed.goldTiles) ||
+      !Array.isArray(parsed.fuseTiles) ||
       !Array.isArray(parsed.savedWords)
     ) {
       return { error: 'Save Code is corrupted or from an incompatible version' };

@@ -12,9 +12,9 @@ import { decodeSaveCode, encodeSaveCode, getSaveSlotKey } from '../../src/storag
 
 const dict = getBundledDictionary();
 
-describe('Oh! Shift v5 — Persistence, Save Codes & Daily Challenge', () => {
-  it('Encodes and decodes portable OS5 Save Codes (including goldTiles & undoStack) losslessly', () => {
-    let state = createNewGame({ seed: 'travel-v5', dict, minMatchLength: 4 });
+describe('Oh! Shift v6 — Persistence, Save Codes & Daily Challenge', () => {
+  it('Encodes and decodes portable OS6 Save Codes (6x6 Challenge with gold/fuse/undoSnapshots)', () => {
+    let state = createNewGame({ seed: 'travel-v6', mode: 'challenge', gridSize: 6, dict });
     state = dispatchAction(
       state,
       { type: 'SHIFT', op: { axis: 'row', index: 0, direction: 'right' } },
@@ -22,7 +22,7 @@ describe('Oh! Shift v5 — Persistence, Save Codes & Daily Challenge', () => {
     ).state;
 
     const code = encodeSaveCode(state);
-    expect(code.startsWith('OS5:')).toBe(true);
+    expect(code.startsWith('OS6:')).toBe(true);
 
     const decoded = decodeSaveCode(code);
     expect(decoded.error).toBeUndefined();
@@ -30,17 +30,18 @@ describe('Oh! Shift v5 — Persistence, Save Codes & Daily Challenge', () => {
   });
 
   it('Rejects invalid or older incompatible Save Codes safely', () => {
-    expect(decodeSaveCode('OS4:abc').error).toMatch(/prefix/i);
-    expect(decodeSaveCode('OS5:!!!bad!!!').error).toBeDefined();
-    expect(decodeSaveCode('OS5:e30').error).toMatch(/corrupted|incompatible/i);
+    expect(decodeSaveCode('OS5:abc').error).toMatch(/prefix/i);
+    expect(decodeSaveCode('OS6:!!!bad!!!').error).toBeDefined();
+    expect(decodeSaveCode('OS6:e30').error).toMatch(/corrupted|incompatible/i);
   });
 
-  it('Computes local YYYY-MM-DD date keys and formats Daily share summary', () => {
-    expect(getLocalDateKey(new Date(2026, 11, 18, 20, 15, 0))).toBe('2026-12-18');
+  it('Computes local YYYY-MM-DD date keys, save slots, and Daily share summary', () => {
+    expect(getLocalDateKey(new Date(2026, 11, 19, 10, 30, 0))).toBe('2026-12-19');
     expect(getSaveSlotKey('solo', 'run-1')).toBe('solo');
-    expect(getSaveSlotKey('daily', 'daily-2026-12-18')).toBe('daily:2026-12-18');
+    expect(getSaveSlotKey('challenge', 'run-2')).toBe('challenge');
+    expect(getSaveSlotKey('daily', 'daily-2026-12-19')).toBe('daily:2026-12-19');
 
-    let state = createDailyGame('2026-12-18', dict, 4);
+    let state = createDailyGame('2026-12-19', dict, 4, 5);
     for (let i = 0; i < DEFAULT_ECONOMY.dailyShiftLimit; i++) {
       state = dispatchAction(
         state,
@@ -50,7 +51,7 @@ describe('Oh! Shift v5 — Persistence, Save Codes & Daily Challenge', () => {
     }
 
     const summary = formatDailyShareSummary(state);
-    expect(summary).toContain('Oh! Shift Daily · 2026-12-18');
+    expect(summary).toContain('Oh! Shift Daily (5×5) · 2026-12-19');
     expect(summary).toContain('25/25 shifts');
   });
 });
