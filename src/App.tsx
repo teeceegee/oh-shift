@@ -79,6 +79,9 @@ export function App() {
   const [flashingCoords, setFlashingCoords] = useState<Coord[]>([]);
   const [freshCoords, setFreshCoords] = useState<Coord[]>([]);
   const [shakingCoord, setShakingCoord] = useState<Coord | null>(null);
+  const [boardShaking, setBoardShaking] = useState(false);
+  const [flashVariant, setFlashVariant] = useState<'normal' | 'gold' | 'cross' | 'blank'>('normal');
+  const [scoreBump, setScoreBump] = useState<'up' | 'down' | null>(null);
   const [shiftAnim, setShiftAnim] = useState<ShiftAnimState | null>(null);
   const [floatingPopup, setFloatingPopup] = useState<FloatingScorePopup | null>(null);
   const [animating, setAnimating] = useState(false);
@@ -134,6 +137,11 @@ export function App() {
     setAnimating(false);
   };
 
+  const triggerScoreBump = (dir: 'up' | 'down') => {
+    setScoreBump(dir);
+    window.setTimeout(() => setScoreBump((prev) => (prev === dir ? null : prev)), 260);
+  };
+
   const handleShift = (op: ShiftOp) => {
     if (animating) return;
     const res = dispatchAction(state, { type: 'SHIFT', op }, dict);
@@ -145,9 +153,12 @@ export function App() {
     const hadBlast = res.events.some((e) => e.includes('blasted'));
     if (hadBlast) {
       playMissThud(soundEnabled);
+      setBoardShaking(true);
+      window.setTimeout(() => setBoardShaking(false), 360);
     } else {
       playShiftTick(soundEnabled);
     }
+    triggerScoreBump('down');
 
     animSeqRef.current += 1;
     setShiftAnim({ op, seq: animSeqRef.current });
@@ -192,12 +203,23 @@ export function App() {
     const myToken = ++animTokenRef.current;
     const seq = ++animSeqRef.current;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const flashMs = reducedMotion ? 160 : 500;
-    const popMs = reducedMotion ? 80 : 210;
+    const staggerTail = Math.max(0, (res.flash.matchedCoords.length - 1) * 48);
+    const flashMs = reducedMotion ? 160 : 480 + staggerTail;
+    const popMs = reducedMotion ? 80 : 280 + staggerTail;
 
     setAnimating(true);
     setShiftAnim(null);
     setShakingCoord(null);
+    triggerScoreBump('up');
+
+    const variant: 'normal' | 'gold' | 'cross' | 'blank' = res.flash.blankResolvedLetter
+      ? 'blank'
+      : res.flash.goldTriggered
+        ? 'gold'
+        : res.flash.crossBonus
+          ? 'cross'
+          : 'normal';
+    setFlashVariant(variant);
 
     const isHighBonus =
       res.flash.crossBonus ||
@@ -224,11 +246,25 @@ export function App() {
       tone: 'bonus',
     });
 
+    const sublabel = res.flash.roundCleared
+      ? `ROUND ${res.state.challengeRound - 1} CLEAR!`
+      : res.flash.blankResolvedLetter
+        ? `🃏 "${res.flash.blankResolvedLetter}"`
+        : res.flash.goldTriggered
+          ? '🌟 2× GOLD'
+          : res.flash.crossBonus
+            ? '⚡ CROSS!'
+            : res.flash.fusesDefused > 0
+              ? 'DEFUSED!'
+              : undefined;
+
     setFloatingPopup({
       coord,
-      label: `+${res.flash.stepScore} ${wordsLabel}${res.flash.goldTriggered ? ' 2×' : ''}`,
+      label: `+${res.flash.stepScore} ${wordsLabel}`,
+      sublabel,
       gold: res.flash.goldTriggered || Boolean(res.flash.roundCleared),
       seq,
+      burst: isHighBonus || Boolean(res.flash.blankResolvedLetter),
     });
 
     // 1. Flash matched tiles (with resolved letter inside blank wildcard if used)
@@ -471,7 +507,11 @@ export function App() {
           <div className="hud-strip hud-strip--four">
             <div className="hud-card">
               <span className="hud-label">Score</span>
-              <span className={`hud-value ${state.score < 0 ? 'hud-value--shifts' : ''}`}>
+              <span
+                className={`hud-value ${state.score < 0 ? 'hud-value--shifts' : ''} ${
+                  scoreBump ? `hud-value--bump-${scoreBump}` : ''
+                }`}
+              >
                 {state.score}
               </span>
             </div>
@@ -526,7 +566,11 @@ export function App() {
         >
           <div className="hud-card">
             <span className="hud-label">Score</span>
-            <span className={`hud-value ${state.score < 0 ? 'hud-value--shifts' : ''}`}>
+            <span
+              className={`hud-value ${state.score < 0 ? 'hud-value--shifts' : ''} ${
+                scoreBump ? `hud-value--bump-${scoreBump}` : ''
+              }`}
+            >
               {state.score}
             </span>
           </div>
@@ -633,6 +677,8 @@ export function App() {
             flashingCoords={flashingCoords}
             freshCoords={freshCoords}
             shakingCoord={shakingCoord}
+            boardShaking={boardShaking}
+            flashVariant={flashVariant}
             shiftAnim={shiftAnim}
             floatingPopup={floatingPopup}
             shiftsDisabled={

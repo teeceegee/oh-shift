@@ -10,8 +10,10 @@ export interface ShiftAnimState {
 export interface FloatingScorePopup {
   coord: Coord;
   label: string;
+  sublabel?: string;
   gold: boolean;
   seq: number;
+  burst: boolean;
 }
 
 interface BoardGridProps {
@@ -22,6 +24,8 @@ interface BoardGridProps {
   flashingCoords: readonly Coord[];
   freshCoords: readonly Coord[];
   shakingCoord: Coord | null;
+  boardShaking?: boolean;
+  flashVariant?: 'normal' | 'gold' | 'cross' | 'blank';
   shiftAnim: ShiftAnimState | null;
   floatingPopup: FloatingScorePopup | null;
   shiftsDisabled?: boolean;
@@ -31,6 +35,17 @@ interface BoardGridProps {
 }
 
 const COL_LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const BURST_PARTICLES = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i / 12) * Math.PI * 2;
+  const dist = i % 2 === 0 ? 58 : 42;
+  return {
+    id: i,
+    tx: `${Math.round(Math.cos(angle) * dist)}px`,
+    ty: `${Math.round(Math.sin(angle) * dist)}px`,
+    rot: `${(i * 47) % 180}deg`,
+    delay: `${(i % 3) * 28}ms`,
+  };
+});
 
 export function BoardGrid({
   board,
@@ -40,6 +55,8 @@ export function BoardGrid({
   flashingCoords,
   freshCoords,
   shakingCoord,
+  boardShaking = false,
+  flashVariant = 'normal',
   shiftAnim,
   floatingPopup,
   shiftsDisabled = false,
@@ -47,8 +64,11 @@ export function BoardGrid({
   onShift,
   onClaimAt,
 }: BoardGridProps) {
-  const flashSet = new Set(flashingCoords.map((c) => `${c.row}:${c.col}`));
-  const freshSet = new Set(freshCoords.map((c) => `${c.row}:${c.col}`));
+  const flashIndexMap = new Map<string, number>();
+  flashingCoords.forEach((c, idx) => flashIndexMap.set(`${c.row}:${c.col}`, idx));
+
+  const freshIndexMap = new Map<string, number>();
+  freshCoords.forEach((c, idx) => freshIndexMap.set(`${c.row}:${c.col}`, idx));
 
   const pointerStartRef = useRef<{ x: number; y: number; row: number; col: number } | null>(null);
   const swipedRef = useRef(false);
@@ -88,20 +108,32 @@ export function BoardGrid({
     }
   };
 
-  const getSlideClass = (r: number, c: number): string => {
-    if (!shiftAnim) return '';
+  const getSlideInfo = (r: number, c: number): { cls: string; wrapped: boolean } => {
+    if (!shiftAnim) return { cls: '', wrapped: false };
     const { op } = shiftAnim;
     if (op.axis === 'row' && op.index === r) {
-      return op.direction === 'right' ? 'tile-btn--slide-right' : 'tile-btn--slide-left';
+      const wrapped =
+        (op.direction === 'right' && c === 0) ||
+        (op.direction === 'left' && c === gridSize - 1);
+      return {
+        cls: op.direction === 'right' ? 'tile-btn--slide-right' : 'tile-btn--slide-left',
+        wrapped,
+      };
     }
     if (op.axis === 'col' && op.index === c) {
-      return op.direction === 'down' ? 'tile-btn--slide-down' : 'tile-btn--slide-up';
+      const wrapped =
+        (op.direction === 'down' && r === 0) ||
+        (op.direction === 'up' && r === gridSize - 1);
+      return {
+        cls: op.direction === 'down' ? 'tile-btn--slide-down' : 'tile-btn--slide-up',
+        wrapped,
+      };
     }
-    return '';
+    return { cls: '', wrapped: false };
   };
 
   return (
-    <div className="board-well">
+    <div className={`board-well ${boardShaking ? 'board-well--blast' : ''}`}>
       <div
         className={`board-grid ${gridSize === 6 ? 'board-grid--six' : ''}`}
         style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)` }}
@@ -112,6 +144,37 @@ export function BoardGrid({
           pointerStartRef.current = null;
         }}
       >
+        {/* Celebratory Radial Burst Particles on Special Claims */}
+        {floatingPopup?.burst && (
+          <div
+            key={`burst-${floatingPopup.seq}`}
+            className="burst-layer"
+            style={{
+              left: `${((floatingPopup.coord.col + 0.5) / gridSize) * 100}%`,
+              top: `${((floatingPopup.coord.row + 0.5) / gridSize) * 100}%`,
+            }}
+            aria-hidden="true"
+          >
+            {BURST_PARTICLES.map((p) => (
+              <span
+                key={p.id}
+                className={`burst-dot ${
+                  floatingPopup.gold ? 'burst-dot--gold' : p.id % 2 === 0 ? 'burst-dot--green' : 'burst-dot--warm'
+                }`}
+                style={
+                  {
+                    '--tx': p.tx,
+                    '--ty': p.ty,
+                    '--rot': p.rot,
+                    '--p-delay': p.delay,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Juicy Floating Score Pill */}
         {floatingPopup && (
           <div
             key={floatingPopup.seq}
@@ -124,7 +187,10 @@ export function BoardGrid({
             }}
             aria-hidden="true"
           >
-            {floatingPopup.label}
+            <span>{floatingPopup.label}</span>
+            {floatingPopup.sublabel && (
+              <span className="floating-score-sub">{floatingPopup.sublabel}</span>
+            )}
           </div>
         )}
 
@@ -138,10 +204,14 @@ export function BoardGrid({
             const fuseVal = isEmpty ? 0 : fuseTiles[r]?.[c] ?? 0;
             const isFuse = fuseVal > 0;
             const isFuseUrgent = isFuse && fuseVal <= 2;
-            const isFlashing = flashSet.has(key);
-            const isFresh = freshSet.has(key);
+
+            const flashOrder = flashIndexMap.get(key);
+            const isFlashing = flashOrder !== undefined;
+            const freshOrder = freshIndexMap.get(key);
+            const isFresh = freshOrder !== undefined;
+
             const isShaking = shakingCoord?.row === r && shakingCoord?.col === c;
-            const slideClass = getSlideClass(r, c);
+            const { cls: slideClass, wrapped } = getSlideInfo(r, c);
             const pts = isEmpty || isWildcard ? 0 : getLetterValue(letter);
 
             const classes = [
@@ -152,13 +222,20 @@ export function BoardGrid({
               isGold ? 'tile-btn--gold' : '',
               isFuse ? 'tile-btn--fuse' : '',
               isFuseUrgent ? 'tile-btn--fuse-urgent' : '',
-              isFlashing ? 'tile-btn--flash' : '',
+              isFlashing ? `tile-btn--flash tile-btn--flash-${flashVariant}` : '',
               isFresh ? 'tile-btn--fresh' : '',
               isShaking ? 'tile-btn--shake' : '',
               slideClass,
+              wrapped ? 'tile-btn--wrapped' : '',
             ]
               .filter(Boolean)
               .join(' ');
+
+            const animDelayMs = isFlashing
+              ? flashOrder * 48
+              : isFresh
+                ? freshOrder * 42
+                : 0;
 
             const animKey =
               slideClass && shiftAnim ? `${r}-${c}-s${shiftAnim.seq}` : `${r}-${c}`;
@@ -176,6 +253,7 @@ export function BoardGrid({
                 key={animKey}
                 type="button"
                 className={classes}
+                style={animDelayMs > 0 ? ({ '--tile-delay': `${animDelayMs}ms` } as React.CSSProperties) : undefined}
                 disabled={tilesDisabled || isEmpty}
                 aria-label={ariaLabel}
                 onPointerDown={(e) => handleTilePointerDown(r, c, e)}
@@ -189,7 +267,7 @@ export function BoardGrid({
               >
                 {isGold && (
                   <span className="tile-gold-badge">
-                    {goldVal > 0 ? `${TILE_BADGES.gold}${goldVal}` : `2×`}
+                    {goldVal > 0 ? `${TILE_BADGES.gold}${goldVal}` : '2×'}
                   </span>
                 )}
                 {isFuse && (
