@@ -266,7 +266,8 @@ button:disabled {
 .board-grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -1458,12 +1459,16 @@ button:disabled {
 }
 
 .board-grid--six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 
 .tile-btn--six {
   min-width: 0;
   min-height: 0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
   font-size: clamp(1.08rem, 4.4vw, 1.52rem);
   border-radius: 10px;
 }

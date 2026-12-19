@@ -136,7 +136,10 @@ export function BoardGrid({
     <div className={`board-well ${boardShaking ? 'board-well--blast' : ''}`}>
       <div
         className={`board-grid ${gridSize === 6 ? 'board-grid--six' : ''}`}
-        style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)` }}
+        style={{
+          gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${gridSize}, minmax(0, 1fr))`,
+        }}
         role="grid"
         aria-label={`Shift Word ${gridSize} by ${gridSize} letter board. Swipe a row or column to shift it, or tap the first letter of a word (or a blank wildcard tile) to claim it.`}
         onPointerUp={handleGridPointerUp}
