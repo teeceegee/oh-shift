@@ -593,7 +593,6 @@ export function App() {
             <div>
               <div className="daily-rank-line">
                 <span aria-hidden="true">{getDailyRank(state.score).emoji}</span>
-                <strong>{getDailyRank(state.score).title}</strong>
                 <span className="daily-rank-score">{state.score} pts</span>
               </div>
               <div className="daily-share-sub">

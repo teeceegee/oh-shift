@@ -102,13 +102,16 @@ export function formatDailyShareSummary(state: GameState): string {
 
   const lines = [
     `Oh! Shift · ${dateLabel}`,
-    `${rank.emoji} ${rank.title} · ${state.score} pts`,
+    `${rank.emoji} ${state.score} pts`,
     '',
     mosaic,
     '',
     summaryBits.join(' · '),
   ];
 
+  if (state.stats.longestWord) {
+    lines.push(`Longest: ${state.stats.longestWord}`);
+  }
   if (badges.length > 0) {
     lines.push(badges.join(' · '));
   }
