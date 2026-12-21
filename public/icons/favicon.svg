@@ -1,22 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#2d5a43"/>
-      <stop offset="100%" stop-color="#1e3f2e"/>
+      <stop offset="0%" stop-color="#31664b"/>
+      <stop offset="100%" stop-color="#1b3a2a"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
-      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#11100e" flood-opacity="0.32"/>
+    <linearGradient id="tileCream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#f2e9d8"/>
+    </linearGradient>
+    <linearGradient id="tileGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff9ea"/>
+      <stop offset="100%" stop-color="#f6e4bc"/>
+    </linearGradient>
+    <filter id="tileShadow" x="-12%" y="-10%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0f2017" flood-opacity="0.42"/>
     </filter>
   </defs>
+
+  <!-- Rounded icon container (for favicon display) -->
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <!-- Subtle 3x3 editorial tile grid hint -->
-  <rect x="64" y="64" width="384" height="384" rx="64" fill="#f5efe4" filter="url(#shadow)"/>
-  <rect x="78" y="78" width="356" height="356" rx="52" fill="#fffcf5" stroke="#cbbca4" stroke-width="6"/>
-  <!-- Warm shift accent bar -->
-  <rect x="116" y="346" width="280" height="22" rx="11" fill="#b85234"/>
-  <!-- Shift arrows -->
-  <polygon points="104,357 128,341 128,373" fill="#fffcf5"/>
-  <polygon points="408,357 384,341 384,373" fill="#fffcf5"/>
-  <!-- Tactile serif letterform -->
-  <text x="256" y="294" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="214" font-weight="700" fill="#211e19" letter-spacing="-8">O!</text>
+
+  <!-- Subtle outer board well frame -->
+  <rect x="52" y="52" width="408" height="408" rx="52" fill="#183426" fill-opacity="0.45" stroke="#427a5d" stroke-opacity="0.38" stroke-width="3"/>
+
+  <!-- Top-Right recessed slot (slide target ->) -->
+  <rect x="268" y="72" width="172" height="172" rx="30" fill="#173225" stroke="#488465" stroke-opacity="0.45" stroke-width="3" stroke-dasharray="14 10"/>
+  <!-- Bold right shift arrow -->
+  <g stroke="#e07452" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="306" y1="158" x2="398" y2="158"/>
+    <polyline points="364,122 400,158 364,194"/>
+  </g>
+
+  <!-- Bottom-Left recessed slot (slide target <-) -->
+  <rect x="72" y="268" width="172" height="172" rx="30" fill="#173225" stroke="#488465" stroke-opacity="0.45" stroke-width="3" stroke-dasharray="14 10"/>
+  <!-- Bold left shift arrow -->
+  <g stroke="#e07452" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="206" y1="354" x2="114" y2="354"/>
+    <polyline points="148,318 112,354 148,390"/>
+  </g>
+
+  <!-- Top-Left Tactile Tile: S -->
+  <g filter="url(#tileShadow)">
+    <!-- 3D bottom lip -->
+    <rect x="72" y="84" width="172" height="164" rx="30" fill="#bcae96"/>
+    <!-- Tile face -->
+    <rect x="72" y="72" width="172" height="166" rx="30" fill="url(#tileCream)" stroke="#cbbca4" stroke-width="4"/>
+    <text x="158" y="198" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="126" font-weight="700" fill="#211e19">S</text>
+  </g>
+
+  <!-- Bottom-Right Tactile Gold Tile: W -->
+  <g filter="url(#tileShadow)">
+    <!-- 3D bottom lip -->
+    <rect x="268" y="280" width="172" height="164" rx="30" fill="#9c6c10"/>
+    <!-- Tile face -->
+    <rect x="268" y="268" width="172" height="166" rx="30" fill="url(#tileGold)" stroke="#c98a1a" stroke-width="6"/>
+    <text x="354" y="392" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="112" font-weight="700" fill="#211e19">W</text>
+  </g>
 </svg>
