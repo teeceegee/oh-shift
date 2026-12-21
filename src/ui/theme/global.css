@@ -177,6 +177,7 @@ button:disabled {
   border-radius: var(--radius-md);
   padding: 6px 8px;
   text-align: center;
+  transition: background-color 240ms ease, border-color 240ms ease;
 }
 
 .hud-card--interactive {
@@ -350,6 +351,7 @@ button:disabled {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  transition: background-color 240ms ease, border-color 240ms ease;
 }
 
 @media (min-width: 480px) {
@@ -396,8 +398,9 @@ button:disabled {
   font-size: clamp(1.35rem, 5.5vw, 1.85rem);
   font-weight: 700;
   color: var(--text-primary);
-  transition: transform var(--transition-fast), background var(--transition-fast),
-    color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast), color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .tile-btn--selected {
@@ -1097,13 +1100,13 @@ button:disabled {
 .tile-btn--flash-cross {
   --flash-bg: var(--state-exact-bg);
   --flash-border: var(--state-exact-border);
-  --flash-bg-mid: var(--accent-warm);
-  --flash-border-mid: var(--accent-warm);
+  --flash-bg-mid: var(--accent-gold);
+  --flash-border-mid: var(--accent-gold);
 }
 
 .tile-btn--flash-blank {
-  --flash-bg: #2f6e80;
-  --flash-border: #1e4d5a;
+  --flash-bg: var(--accent-primary);
+  --flash-border: var(--accent-primary-hover);
   --flash-bg-mid: var(--accent-gold);
   --flash-border-mid: var(--accent-gold);
 }
@@ -1626,10 +1629,10 @@ button:disabled {
 }
 
 .tile-btn--fuse {
-  border: 2px solid var(--accent-warm);
-  background: color-mix(in srgb, var(--accent-warm) 14%, var(--bg-tile));
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent-warm) 65%, #7a2d18),
-    0 3px 10px color-mix(in srgb, var(--accent-warm) 20%, transparent);
+  border: 2px solid var(--accent-fuse);
+  background: color-mix(in srgb, var(--accent-fuse) 14%, var(--bg-tile));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent-fuse) 65%, #5c1016),
+    0 3px 10px color-mix(in srgb, var(--accent-fuse) 22%, transparent);
 }
 
 .tile-fuse-badge {
@@ -1640,7 +1643,7 @@ button:disabled {
   height: 14px;
   padding: 0 3px;
   border-radius: 999px;
-  background: var(--accent-warm);
+  background: var(--accent-fuse);
   color: #fff;
   font-family: var(--font-sans);
   font-size: 0.54rem;
@@ -1654,10 +1657,10 @@ button:disabled {
 @keyframes fusePulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-warm) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-fuse) 55%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-warm) 25%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-fuse) 28%, transparent);
   }
 }
 
