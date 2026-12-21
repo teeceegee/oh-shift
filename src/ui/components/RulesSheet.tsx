@@ -1,47 +1,171 @@
-import { DEFAULT_ECONOMY } from '../../engine';
+import { DEFAULT_ECONOMY, TILE_BADGES } from '../../engine';
 import { BottomSheet } from './BottomSheet';
 
 interface RulesSheetProps {
   onClose: () => void;
 }
 
+const sectionStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  borderTop: '1px solid var(--border-subtle)',
+  paddingTop: '10px',
+};
+
+const listStyle: React.CSSProperties = {
+  margin: 0,
+  paddingLeft: '18px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+};
+
 export function RulesSheet({ onClose }: RulesSheetProps) {
   return (
     <BottomSheet title="How to Play Shift Word" onClose={onClose}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.9rem', lineHeight: 1.5 }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+          fontSize: '0.88rem',
+          lineHeight: 1.5,
+        }}
+      >
         <p style={{ margin: 0 }}>
-          <strong>Tactile 5×5 or 6×6 word-shifting:</strong> swipe rows and columns to align UK
-          English words horizontally (→) or vertically (↓), then <strong>tap the first letter</strong> to claim.
+          <strong>Shift Word</strong> is a tactile word-shifting puzzle. Swipe rows and columns to
+          line up valid UK English words reading <strong>left → right</strong> or{' '}
+          <strong>top → bottom</strong>, then tap to claim them.
         </p>
 
-        <div>
-          <strong>1. Shifting &amp; Claiming</strong>
-          <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
-            <li><strong>Swipe left, right, up, or down</strong> across any row or column (costs <strong>−{DEFAULT_ECONOMY.shiftCost} pt</strong>; Undo/Reset refunds).</li>
-            <li>Tile values (<code>1</code>–<code>10</code>) multiply by length: <strong>×2</strong> (3), <strong>×4</strong> (4), <strong>×8</strong> (5), <strong>×12</strong> (6).</li>
-            <li><strong>2× Gold Tiles (🌟)</strong> double the word score. <strong>Cross-Words (⚡)</strong> add <strong>+{DEFAULT_ECONOMY.crossWordBonus} pts</strong>.</li>
-            <li>Missed taps cost <strong>−{DEFAULT_ECONOMY.missPenalty} pt</strong>.</li>
-          </ul>
-        </div>
+        {/* Quick Start */}
+        <section style={sectionStyle}>
+          <strong>Quick Start</strong>
+          <ol style={listStyle}>
+            <li>
+              <strong>Swipe</strong> any row left/right or any column up/down to shift tiles (tiles
+              wrap around the edge).
+            </li>
+            <li>
+              <strong>Spot</strong> a valid word reading horizontally (→) or vertically (↓).
+            </li>
+            <li>
+              <strong>Tap the first letter</strong> of the word to claim it and flip in fresh tiles.
+            </li>
+          </ol>
+        </section>
 
-        <div>
-          <strong>2. Blank Wildcard Tiles (🃏)</strong>
-          <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
-            <li>A blank tile can act as <strong>any letter A–Z</strong>, worth 0 tile points.</li>
-            <li>It <strong>must simultaneously form both a horizontal and a vertical word</strong> passing through it.</li>
-            <li><strong>Tap the blank tile itself</strong> to claim both words (plus the +{DEFAULT_ECONOMY.crossWordBonus} Cross-Word Bonus)!</li>
+        {/* Scoring & Special Tiles */}
+        <section style={sectionStyle}>
+          <strong>Scoring &amp; Special Tiles</strong>
+          <ul style={listStyle}>
+            <li>
+              Each shift costs <strong>−{DEFAULT_ECONOMY.shiftCost} pt</strong> (negative scores are
+              allowed). Use <strong>Undo</strong> or <strong>Reset</strong> to reverse uncommitted
+              shifts and refund their points.
+            </li>
+            <li>
+              Letter values (<code>1</code>–<code>10</code>) are summed and multiplied by word
+              length: <strong>×{DEFAULT_ECONOMY.multThreeLetter}</strong> (3 letters),{' '}
+              <strong>×{DEFAULT_ECONOMY.multFourLetter}</strong> (4),{' '}
+              <strong>×{DEFAULT_ECONOMY.multFiveLetter}</strong> (5),{' '}
+              <strong>×{DEFAULT_ECONOMY.multSixLetter}</strong> (6).
+            </li>
+            <li>
+              <strong>{TILE_BADGES.gold} 2× Gold Tiles:</strong> Include a gold tile in a word to
+              double that word’s score.
+            </li>
+            <li>
+              <strong>{TILE_BADGES.cross} Cross-Words:</strong> If one tapped first letter starts
+              both a horizontal and vertical word, you claim both plus a{' '}
+              <strong>+{DEFAULT_ECONOMY.crossWordBonus} pt</strong> bonus.
+            </li>
+            <li>
+              <strong>Missed taps</strong> shake the tile and cost{' '}
+              <strong>−{DEFAULT_ECONOMY.missPenalty} pt</strong>.
+            </li>
           </ul>
-        </div>
+        </section>
 
-        <div>
-          <strong>3. Challenge Mode (High-Stakes Jeopardy)</strong>
-          <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
-            <li><strong>Streak Multiplier (1× → 1.5× → 2× → 3×):</strong> Claim a word within <strong>{DEFAULT_ECONOMY.challengeStreakWindow} shifts</strong> of the last one to keep climbing.</li>
-            <li><strong>Expiring Gold Tiles:</strong> Gold tiles tick down each shift (<code>2×·N</code>) and vanish at 0.</li>
-            <li><strong>Fuse Hazards:</strong> Red numbered tiles count down to 0. Claim them in a word to <strong>defuse for +{DEFAULT_ECONOMY.challengeFuseDefuseBonus} pts</strong>, or suffer a <strong>−{DEFAULT_ECONOMY.challengeFuseBlastPenalty} pt blast</strong>!</li>
-            <li><strong>Round Quotas &amp; 3 Strikes:</strong> Hit each round’s point quota within <strong>{DEFAULT_ECONOMY.challengeShiftsPerRound} shifts</strong> (leftover shifts award <strong>+{DEFAULT_ECONOMY.challengeLeftoverShiftBonus} pts each</strong>). <strong>{DEFAULT_ECONOMY.challengeMaxStrikes} missed taps</strong> ends the run.</li>
+        {/* Blank Wildcard Tiles */}
+        <section style={sectionStyle}>
+          <strong>{TILE_BADGES.blank} Blank Wildcard Tiles</strong>
+          <ul style={listStyle}>
+            <li>
+              Acts as <strong>any letter A–Z</strong> and is worth <strong>0 tile points</strong>.
+            </li>
+            <li>
+              It <strong>must simultaneously form both a horizontal and a vertical word</strong>{' '}
+              passing through it.
+            </li>
+            <li>
+              <strong>Tap the blank tile itself</strong> to claim both words (plus the{' '}
+              <strong>+{DEFAULT_ECONOMY.crossWordBonus} pt</strong> Cross-Word bonus).
+            </li>
           </ul>
-        </div>
+        </section>
+
+        {/* Game Modes */}
+        <section style={sectionStyle}>
+          <strong>Game Modes</strong>
+          <ul style={listStyle}>
+            <li>
+              <strong>Endless:</strong> Relaxed play with no shift limit and permanent 2× Gold
+              tiles. Choose <strong>5×5</strong> or <strong>6×6</strong> in <strong>Menu</strong>.
+            </li>
+            <li>
+              <strong>Daily Shift:</strong> Everyone starts with the same <strong>5×5</strong>{' '}
+              grid each day and <strong>{DEFAULT_ECONOMY.dailyShiftLimit} shifts</strong>. When
+              shifts run out, enter the <strong>Final Sweep</strong> — no new tiles spawn, so clear
+              every remaining word before sharing your score card.
+            </li>
+            <li>
+              <strong>Challenge:</strong> High-stakes rounds with:
+              <ul style={{ margin: '4px 0 0', paddingLeft: '16px' }}>
+                <li>
+                  <strong>Streak Multiplier (1× → 1.5× → 2× → 3×):</strong> Claim a word within{' '}
+                  <strong>{DEFAULT_ECONOMY.challengeStreakWindow} shifts</strong> of the last one.
+                </li>
+                <li>
+                  <strong>Expiring Gold (<code>{TILE_BADGES.gold}N</code>):</strong> Gold tiles
+                  count down each shift and disappear at 0.
+                </li>
+                <li>
+                  <strong>Fuse Hazards (red badge):</strong> Count down each shift. Claim them in a
+                  word to <strong>defuse for +{DEFAULT_ECONOMY.challengeFuseDefuseBonus} pts</strong>,
+                  or suffer a <strong>−{DEFAULT_ECONOMY.challengeFuseBlastPenalty} pt blast</strong>.
+                </li>
+                <li>
+                  <strong>Round Quotas &amp; 3 Strikes:</strong> Reach each round’s target within{' '}
+                  <strong>{DEFAULT_ECONOMY.challengeShiftsPerRound} shifts</strong> (leftover shifts
+                  pay <strong>+{DEFAULT_ECONOMY.challengeLeftoverShiftBonus} pts each</strong>).{' '}
+                  <strong>{DEFAULT_ECONOMY.challengeMaxStrikes} missed taps</strong> end the run.
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+
+        {/* Settings & Tips */}
+        <section style={sectionStyle}>
+          <strong>Settings &amp; Tips</strong>
+          <ul style={listStyle}>
+            <li>
+              Switch between <strong>5×5</strong> and <strong>6×6</strong> grids, or word lengths (
+              <strong>3+ Casual</strong>, <strong>4+ Std</strong>, <strong>5 Only</strong>), anytime
+              in <strong>Menu</strong>.
+            </li>
+            <li>
+              Normal word claims cannot pass through a <strong>{TILE_BADGES.blank}</strong> blank
+              tile — tap the blank tile itself once both crossing words are lined up.
+            </li>
+            <li>
+              Use <strong>Save Code</strong> in <strong>Menu</strong> to back up or transfer your
+              progress between devices.
+            </li>
+          </ul>
+        </section>
       </div>
     </BottomSheet>
   );
