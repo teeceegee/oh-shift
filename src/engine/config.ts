@@ -21,6 +21,7 @@ export const DEFAULT_ECONOMY: EconomyConfig = {
   challengeMaxStrikes: 5,
   challengeStreakWindow: 4,
   challengeShiftsPerRound: 15,
+  challengeShiftsStep: 5,
   challengeBaseQuota: 50,
   challengeQuotaStep: 50,
   challengeLeftoverShiftBonus: 5,

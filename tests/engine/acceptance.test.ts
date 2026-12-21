@@ -142,7 +142,9 @@ describe('Oh! Shift v6 — 6x6 Grid, Blank Wildcard Cross-Tiles & Challenge Mode
     expect(c1.flash!.roundCleared).toBe(true);
     expect(c1.state.challengeRound).toBe(2);
     expect(c1.state.roundQuota).toBe(100);
-    expect(c1.state.roundShiftsLeft).toBe(DEFAULT_ECONOMY.challengeShiftsPerRound);
+    expect(c1.state.roundShiftsLeft).toBe(
+      DEFAULT_ECONOMY.challengeShiftsPerRound + DEFAULT_ECONOMY.challengeShiftsStep,
+    );
     expect(c1.state.streakCount).toBe(1);
 
     // Immediately claim PLANT on row 1 -> streak=2 (1.5x -> 84 pts toward Round 2 quota of 100)

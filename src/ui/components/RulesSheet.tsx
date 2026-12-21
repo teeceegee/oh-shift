@@ -143,7 +143,8 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
                   Reach each round’s target (starting at{' '}
                   <strong>{DEFAULT_ECONOMY.challengeBaseQuota} pts</strong>, +{DEFAULT_ECONOMY.challengeQuotaStep}{' '}
                   each round) within <strong>{DEFAULT_ECONOMY.challengeShiftsPerRound} shifts</strong>{' '}
-                  (leftover shifts pay <strong>+{DEFAULT_ECONOMY.challengeLeftoverShiftBonus} pts each</strong>).{' '}
+                  (+{DEFAULT_ECONOMY.challengeShiftsStep} each round; leftover shifts pay{' '}
+                  <strong>+{DEFAULT_ECONOMY.challengeLeftoverShiftBonus} pts each</strong>).{' '}
                   <strong>{DEFAULT_ECONOMY.challengeMaxStrikes} missed taps</strong> end the run.
                 </li>
               </ul>

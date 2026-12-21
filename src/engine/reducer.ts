@@ -400,7 +400,8 @@ export function dispatchAction(
         nextRound += 1;
         nextRoundScore = 0;
         nextRoundQuota = config.challengeBaseQuota + (nextRound - 1) * config.challengeQuotaStep;
-        nextRoundShiftsLeft = config.challengeShiftsPerRound;
+        nextRoundShiftsLeft =
+          config.challengeShiftsPerRound + (nextRound - 1) * config.challengeShiftsStep;
         events.push(
           `Round ${nextRound - 1} Cleared! +${leftoverBonus} shift bonus → Round ${nextRound} (Quota: ${nextRoundQuota})`,
         );

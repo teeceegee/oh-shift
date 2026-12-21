@@ -74,6 +74,7 @@ export interface EconomyConfig {
   challengeMaxStrikes: number;
   challengeStreakWindow: number; // max shifts between claims to keep streak alive
   challengeShiftsPerRound: number;
+  challengeShiftsStep: number;
   challengeBaseQuota: number;
   challengeQuotaStep: number;
   challengeLeftoverShiftBonus: number;
