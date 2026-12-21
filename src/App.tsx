@@ -68,7 +68,7 @@ export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
   const [state, setState] = useState<GameState>(() =>
-    createNewGame({ seed: 'oh-shift-v6', mode: 'solo', gridSize: 5, minMatchLength: 4, dict }),
+    createDailyGame(todayKey, dict, 4, 5),
   );
   const [records, setRecords] = useState<LifetimeRecords>(createEmptyRecords);
   const [hydrated, setHydrated] = useState(false);
@@ -100,15 +100,19 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.dataset.mode = state.mode;
+  }, [state.mode]);
+
+  useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [savedSolo, savedRecords] = await Promise.all([
-        loadGameState('solo'),
+      const [savedDaily, savedRecords] = await Promise.all([
+        loadGameState(`daily:${todayKey}`),
         loadLifetimeRecords(),
       ]);
       if (cancelled) return;
-      if (savedSolo) {
-        setState(savedSolo);
+      if (savedDaily) {
+        setState(savedDaily);
       }
       setRecords(savedRecords);
       setHydrated(true);
@@ -116,7 +120,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [todayKey]);
 
   const persistState = (next: GameState) => {
     if (!hydrated) return;
@@ -447,7 +451,13 @@ export function App() {
         <div className="brand-group">
           <h1 className="brand-title">Shift Word</h1>
           <span
-            className={`mode-badge ${state.mode === 'challenge' ? 'mode-badge--challenge' : ''}`}
+            className={`mode-badge ${
+              state.mode === 'challenge'
+                ? 'mode-badge--challenge'
+                : state.mode === 'daily'
+                  ? 'mode-badge--daily'
+                  : ''
+            }`}
           >
             {state.mode === 'daily'
               ? `Daily · ${dailyShiftsLeft} left`

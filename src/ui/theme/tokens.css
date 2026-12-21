@@ -85,6 +85,64 @@
   --shadow-sheet: 0 -8px 36px rgba(0, 0, 0, 0.55);
 }
 
+/* Subtle mode-specific colour shifts — Daily (Cool Slate-Teal) */
+:root[data-mode='daily'] {
+  --bg-page: #edf2f1;
+  --bg-surface: #fbfdfc;
+  --bg-surface-muted: #dfe8e6;
+  --bg-board-well: #d4e0dd;
+  --bg-tile: #fcfefd;
+  --bg-tile-selected: #245b61;
+  --border-subtle: #c6d4d0;
+  --border-tile: #bfd0cc;
+  --accent-primary: #245b61;
+  --accent-primary-hover: #1b464b;
+  --shadow-tile: 0 2px 0 #b3c4c0, 0 3px 6px rgba(24, 40, 38, 0.08);
+}
+
+[data-theme='dark'][data-mode='daily'] {
+  --bg-page: #121717;
+  --bg-surface: #1b2222;
+  --bg-surface-muted: #242d2d;
+  --bg-board-well: #161d1d;
+  --bg-tile: #202828;
+  --bg-tile-selected: #3b8a91;
+  --border-subtle: #2f3b3b;
+  --border-tile: #364545;
+  --accent-primary: #3b8a91;
+  --accent-primary-hover: #4ca1a8;
+  --shadow-tile: 0 2px 0 #0c1010, 0 3px 8px rgba(0, 0, 0, 0.36);
+}
+
+/* Subtle mode-specific colour shifts — Challenge (Warm Terracotta-Linen) */
+:root[data-mode='challenge'] {
+  --bg-page: #f7efe8;
+  --bg-surface: #fffbf7;
+  --bg-surface-muted: #eee0d4;
+  --bg-board-well: #e6d2c1;
+  --bg-tile: #fffaf5;
+  --bg-tile-selected: #9e452b;
+  --border-subtle: #dcc4b1;
+  --border-tile: #d4baa6;
+  --accent-primary: #9e452b;
+  --accent-primary-hover: #823721;
+  --shadow-tile: 0 2px 0 #c9ae99, 0 3px 6px rgba(56, 28, 18, 0.08);
+}
+
+[data-theme='dark'][data-mode='challenge'] {
+  --bg-page: #191311;
+  --bg-surface: #251c19;
+  --bg-surface-muted: #302420;
+  --bg-board-well: #1e1614;
+  --bg-tile: #2c211d;
+  --bg-tile-selected: #c96244;
+  --border-subtle: #42322c;
+  --border-tile: #4b3831;
+  --accent-primary: #c96244;
+  --accent-primary-hover: #db7456;
+  --shadow-tile: 0 2px 0 #100b09, 0 3px 8px rgba(0, 0, 0, 0.38);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --transition-fast: 0ms;

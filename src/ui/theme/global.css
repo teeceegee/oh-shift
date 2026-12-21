@@ -15,6 +15,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
   min-height: 100dvh;
+  transition: background-color 260ms ease, color 260ms ease;
 }
 
 button {
@@ -1397,6 +1398,11 @@ button:disabled {
 }
 
 /* v6 6x6 Grid, Blank Wildcard (+), Fuse Hazards, Challenge HUD & Quota Bar */
+.mode-badge--daily {
+  background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-surface-muted));
+  color: var(--accent-primary);
+}
+
 .mode-badge--challenge {
   background: color-mix(in srgb, var(--accent-warm) 16%, var(--bg-surface-muted));
   color: var(--accent-warm);
