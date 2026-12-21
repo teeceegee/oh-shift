@@ -473,32 +473,41 @@ export function App() {
             className="icon-btn"
             onClick={() => setMenuOpen(true)}
             aria-label="Game menu and mode switcher"
+            title="Menu"
           >
-            Menu
+            <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <span className="header-btn-label">Menu</span>
           </button>
           <button
             type="button"
             className="icon-btn"
             onClick={() => setStatsOpen(true)}
             aria-label="Statistics and records"
+            title="Stats"
           >
-            Stats
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setHistoryOpen(true)}
-            aria-label={`Saved words (${state.savedWords.length})`}
-          >
-            Words ({state.savedWords.length})
+            <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="6" y1="20" x2="6" y2="13" />
+              <line x1="12" y1="20" x2="12" y2="6" />
+              <line x1="18" y1="20" x2="18" y2="10" />
+            </svg>
+            <span className="header-btn-label">Stats</span>
           </button>
           <button
             type="button"
             className="icon-btn"
             onClick={() => setRulesOpen(true)}
             aria-label="How to play"
+            title="How to play"
           >
-            ?
+            <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.8c0 1.6-2.4 2.1-2.4 3.6" />
+              <circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none" />
+            </svg>
           </button>
           <button
             type="button"
@@ -508,15 +517,44 @@ export function App() {
             aria-pressed={soundEnabled}
             title={soundEnabled ? 'Sound On' : 'Sound Off'}
           >
-            {soundEnabled ? '🔊' : '🔇'}
+            {soundEnabled ? (
+              <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="none" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M18.6 5.4a9.4 9.4 0 0 1 0 13.2" />
+              </svg>
+            ) : (
+              <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="none" />
+                <line x1="21" y1="9" x2="15" y2="15" />
+                <line x1="15" y1="9" x2="21" y2="15" />
+              </svg>
+            )}
           </button>
           <button
             type="button"
             className="icon-btn"
             onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+            title={theme === 'light' ? 'Dark mode' : 'Light mode'}
           >
-            {theme === 'light' ? '☾' : '☀'}
+            {theme === 'light' ? (
+              <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z" />
+              </svg>
+            ) : (
+              <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" />
+                <line x1="12" y1="3" x2="12" y2="5.4" />
+                <line x1="12" y1="18.6" x2="12" y2="21" />
+                <line x1="3" y1="12" x2="5.4" y2="12" />
+                <line x1="18.6" y1="12" x2="21" y2="12" />
+                <line x1="5.6" y1="5.6" x2="7.3" y2="7.3" />
+                <line x1="16.7" y1="16.7" x2="18.4" y2="18.4" />
+                <line x1="18.4" y1="5.6" x2="16.7" y2="7.3" />
+                <line x1="7.3" y1="16.7" x2="5.6" y2="18.4" />
+              </svg>
+            )}
           </button>
         </div>
       </header>
@@ -596,10 +634,15 @@ export function App() {
               {state.score}
             </span>
           </div>
-          <div className="hud-card">
+          <button
+            type="button"
+            className="hud-card hud-card--interactive"
+            onClick={() => setHistoryOpen(true)}
+            aria-label={`View saved words (${state.stats.totalWordsFound})`}
+          >
             <span className="hud-label">Words</span>
             <span className="hud-value hud-value--insight">{state.stats.totalWordsFound}</span>
-          </div>
+          </button>
           {state.mode === 'daily' && (
             <div className="hud-card">
               <span className="hud-label">Shifts Left</span>
@@ -731,9 +774,8 @@ export function App() {
                   {toast.text}
                 </div>
               ) : (
-                <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  Swipe rows or columns to shift · tap <strong>first letter</strong> of any → or ↓
-                  word (or <strong>🃏</strong> blank)
+                <span className="action-hint">
+                  Swipe to shift · tap <strong>first letter</strong> to claim
                 </span>
               )}
             </div>
@@ -753,12 +795,20 @@ export function App() {
           </div>
 
           <div className="mobile-probes-wrap">
-            <SavedWordsList words={state.savedWords} maxVisible={18} />
+            <SavedWordsList
+              words={state.savedWords}
+              maxVisible={18}
+              onViewAll={() => setHistoryOpen(true)}
+            />
           </div>
         </div>
 
         <aside className="side-column" aria-label="Saved words collection">
-          <SavedWordsList words={state.savedWords} maxVisible={40} />
+          <SavedWordsList
+            words={state.savedWords}
+            maxVisible={40}
+            onViewAll={() => setHistoryOpen(true)}
+          />
         </aside>
       </main>
 

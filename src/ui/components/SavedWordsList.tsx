@@ -4,24 +4,25 @@ import type { SavedWordRecord } from '../../engine';
 interface SavedWordsListProps {
   words: readonly SavedWordRecord[];
   maxVisible?: number;
+  onViewAll?: () => void;
 }
 
-export function SavedWordsList({ words, maxVisible = 16 }: SavedWordsListProps) {
+export function SavedWordsList({ words, maxVisible = 16, onViewAll }: SavedWordsListProps) {
   const visible = words.slice(0, maxVisible);
 
   return (
     <section className="saved-words-section" aria-label="Saved words">
       <div className="section-heading">
         <span>Saved Words ({words.length})</span>
-        <span>Tap first letter · or {TILE_BADGES.blank} blank</span>
+        {words.length > 0 && onViewAll && (
+          <button type="button" className="text-link-btn" onClick={onViewAll}>
+            View all
+          </button>
+        )}
       </div>
 
       {visible.length === 0 ? (
-        <p className="probe-empty">
-          <strong>Swipe</strong> rows or columns to shift, then tap the <strong>first letter</strong> of
-          any → or ↓ word. Blank wildcard tiles (<strong>{TILE_BADGES.blank}</strong>) must cross both a horizontal
-          and vertical word — tap the blank tile to claim both!
-        </p>
+        <p className="probe-empty probe-empty--muted">Claimed words appear here.</p>
       ) : (
         <div className="saved-words-grid">
           {visible.map((item) => (
