@@ -249,8 +249,8 @@ export function dispatchAction(
           fuseTiles: nextFuse,
           score: nextScore,
           shiftsMade: nextShiftNumber,
-          undoStack: [...state.undoStack, action.op],
-          undoSnapshots: [...state.undoSnapshots, snapshot],
+          undoStack: dailyComplete ? [] : [...state.undoStack, action.op],
+          undoSnapshots: dailyComplete ? [] : [...state.undoSnapshots, snapshot],
           dailyComplete,
           roundShiftsLeft: nextRoundShiftsLeft,
           streakCount: nextStreak,
@@ -467,6 +467,14 @@ export function dispatchAction(
     }
 
     case 'UNDO_SHIFT': {
+      if (state.mode === 'daily' && state.dailyComplete) {
+        return {
+          state,
+          flash: null,
+          events,
+          error: "Today's Daily Shift is complete — shifts are locked",
+        };
+      }
       if (state.undoSnapshots.length === 0) {
         return { state, flash: null, events, error: 'Nothing to undo' };
       }
@@ -497,6 +505,14 @@ export function dispatchAction(
     }
 
     case 'RESET_SHIFTS': {
+      if (state.mode === 'daily' && state.dailyComplete) {
+        return {
+          state,
+          flash: null,
+          events,
+          error: "Today's Daily Shift is complete — shifts are locked",
+        };
+      }
       if (state.undoSnapshots.length === 0) {
         return { state, flash: null, events, error: 'Nothing to reset' };
       }

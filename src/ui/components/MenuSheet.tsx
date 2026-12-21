@@ -7,6 +7,7 @@ import { BottomSheet } from './BottomSheet';
 interface MenuSheetProps {
   state: GameState;
   todayKey: string;
+  dailyCompletedToday?: boolean;
   onSwitchMode: (mode: GameMode) => void;
   onStartNewGame: (mode: 'solo' | 'challenge', gridSize: GridSize, minMatchLength: MinMatchLength, customSeed?: string) => void;
   onImportState: (imported: GameState) => void;
@@ -16,6 +17,7 @@ interface MenuSheetProps {
 export function MenuSheet({
   state,
   todayKey,
+  dailyCompletedToday = false,
   onSwitchMode,
   onStartNewGame,
   onImportState,
@@ -96,11 +98,13 @@ export function MenuSheet({
                 onClose();
               }}
             >
-              Daily
+              Daily{dailyCompletedToday ? ' ✓' : ''}
             </button>
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Daily ({todayKey}) uses the shared 5×5 board &amp; 25 shifts.
+            {dailyCompletedToday
+              ? `Today's Daily (${todayKey}) is complete — come back tomorrow!`
+              : `Daily (${todayKey}) uses the shared 5×5 board & 25 shifts (once per day).`}
           </div>
         </section>
 

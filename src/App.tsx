@@ -334,8 +334,10 @@ export function App() {
       setState(next);
       void saveGameState(next);
       setToast({
-        text: `Daily ${DEFAULT_ECONOMY.dailyShiftLimit}-Shift Challenge (${todayKey})`,
-        tone: 'info',
+        text: next.dailyComplete
+          ? `Today's Daily Shift (${todayKey}) is complete — come back tomorrow!`
+          : `Daily ${DEFAULT_ECONOMY.dailyShiftLimit}-Shift Challenge (${todayKey})`,
+        tone: next.dailyComplete ? 'bonus' : 'info',
       });
     } else if (mode === 'challenge') {
       const savedChallenge = await loadGameState('challenge');
@@ -387,6 +389,16 @@ export function App() {
   };
 
   const handleImportState = (imported: GameState) => {
+    if (imported.mode === 'daily') {
+      const dateKey = imported.seed.replace(/^daily-/, '');
+      if (records.dailiesCompleted.includes(dateKey) && !imported.dailyComplete) {
+        setToast({
+          text: `You've already completed the Daily Shift for ${dateKey}.`,
+          tone: 'error',
+        });
+        return;
+      }
+    }
     resetAnimation();
     setState(imported);
     persistState(imported);
@@ -716,7 +728,7 @@ export function App() {
               )}
             </div>
 
-            {state.undoStack.length > 0 && !animating && !state.challengeOver && (
+            {state.undoStack.length > 0 && !animating && !state.challengeOver && !state.dailyComplete && (
               <div style={{ display: 'flex', gap: '6px' }}>
                 <button type="button" className="undo-btn" onClick={handleUndo}>
                   ↶ Undo ({state.undoStack.length})
@@ -744,6 +756,7 @@ export function App() {
         <MenuSheet
           state={state}
           todayKey={todayKey}
+          dailyCompletedToday={records.dailiesCompleted.includes(todayKey)}
           onSwitchMode={(m) => void handleSwitchMode(m)}
           onStartNewGame={handleStartNewGame}
           onImportState={handleImportState}

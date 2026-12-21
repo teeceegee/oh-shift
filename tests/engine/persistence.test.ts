@@ -50,6 +50,12 @@ describe('Oh! Shift v6 — Persistence, Save Codes & Daily Challenge', () => {
       ).state;
     }
 
+    expect(state.dailyComplete).toBe(true);
+    expect(state.undoStack).toHaveLength(0);
+    expect(state.undoSnapshots).toHaveLength(0);
+    expect(dispatchAction(state, { type: 'UNDO_SHIFT' }, dict).state.dailyComplete).toBe(true);
+    expect(dispatchAction(state, { type: 'RESET_SHIFTS' }, dict).state.dailyComplete).toBe(true);
+
     const summary = formatDailyShareSummary(state);
     expect(summary).toContain('Shift Word · 2026-12-19');
     expect(summary).not.toContain('Grid Tactician');
