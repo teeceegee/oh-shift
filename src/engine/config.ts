@@ -18,11 +18,11 @@ export const DEFAULT_ECONOMY: EconomyConfig = {
   challengeFuseLifetime: 8,
   challengeFuseDefuseBonus: 30,
   challengeFuseBlastPenalty: 50,
-  challengeMaxStrikes: 3,
+  challengeMaxStrikes: 5,
   challengeStreakWindow: 4,
   challengeShiftsPerRound: 15,
-  challengeBaseQuota: 150,
-  challengeQuotaStep: 150,
+  challengeBaseQuota: 50,
+  challengeQuotaStep: 50,
   challengeLeftoverShiftBonus: 5,
 };
 

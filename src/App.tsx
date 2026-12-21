@@ -661,7 +661,7 @@ export function App() {
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
               {state.challengeEndReason === 'strikes'
-                ? 'All 3 strikes used.'
+                ? `All ${DEFAULT_ECONOMY.challengeMaxStrikes} strikes used.`
                 : 'Missed the final clutch word for the quota.'}{' '}
               {state.stats.totalWordsFound} words · {state.stats.fusesDefused} fuses defused.
             </div>

@@ -137,9 +137,13 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
                   or suffer a <strong>−{DEFAULT_ECONOMY.challengeFuseBlastPenalty} pt blast</strong>.
                 </li>
                 <li>
-                  <strong>Round Quotas &amp; 3 Strikes:</strong> Reach each round’s target within{' '}
-                  <strong>{DEFAULT_ECONOMY.challengeShiftsPerRound} shifts</strong> (leftover shifts
-                  pay <strong>+{DEFAULT_ECONOMY.challengeLeftoverShiftBonus} pts each</strong>).{' '}
+                  <strong>
+                    Round Quotas &amp; {DEFAULT_ECONOMY.challengeMaxStrikes} Strikes:
+                  </strong>{' '}
+                  Reach each round’s target (starting at{' '}
+                  <strong>{DEFAULT_ECONOMY.challengeBaseQuota} pts</strong>, +{DEFAULT_ECONOMY.challengeQuotaStep}{' '}
+                  each round) within <strong>{DEFAULT_ECONOMY.challengeShiftsPerRound} shifts</strong>{' '}
+                  (leftover shifts pay <strong>+{DEFAULT_ECONOMY.challengeLeftoverShiftBonus} pts each</strong>).{' '}
                   <strong>{DEFAULT_ECONOMY.challengeMaxStrikes} missed taps</strong> end the run.
                 </li>
               </ul>

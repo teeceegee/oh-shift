@@ -1537,8 +1537,10 @@ button:disabled {
 }
 
 .hud-value--strikes {
-  color: var(--accent-warm);
-  letter-spacing: 0.08em;
+  color: var(--accent-fuse);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .hud-value--gold {

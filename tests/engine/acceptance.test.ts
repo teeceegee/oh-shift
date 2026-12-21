@@ -113,10 +113,10 @@ describe('Oh! Shift v6 — 6x6 Grid, Blank Wildcard Cross-Tiles & Challenge Mode
     expect(findBlankMatchesAt(oneAxisBoard, { row: 1, col: 1 }, dict, 4)).toBeNull();
   });
 
-  it('Challenge Mode: expiring gold, fuse defusal, fuse blast, streak multiplier, 3 strikes, and round quota clear', () => {
+  it('Challenge Mode: expiring gold, fuse defusal, fuse blast, streak multiplier, 5 strikes, and round quota clear', () => {
     const start = createNewGame({ seed: 'v6-challenge', mode: 'challenge', gridSize: 5, dict });
-    expect(start.strikesLeft).toBe(DEFAULT_ECONOMY.challengeMaxStrikes);
-    expect(start.roundQuota).toBe(DEFAULT_ECONOMY.challengeBaseQuota);
+    expect(start.strikesLeft).toBe(5);
+    expect(start.roundQuota).toBe(50);
 
     // Put a fuse with 2 shifts left at (0, 1) and expiring gold with 2 shifts left at (0, 2)
     // Put STARE on row 0: S(1)+T(1)+A(1)+R(1)+E(1) = 5 * 8 = 40; with 2x gold = 80; + fuse defuse 30 = 110
@@ -134,19 +134,23 @@ describe('Oh! Shift v6 — 6x6 Grid, Blank Wildcard Cross-Tiles & Challenge Mode
 
     let s = { ...start, board, goldTiles, fuseTiles };
 
-    // Claim STARE on row 0 -> streak=1 (1x), gold 2x (80) + fuse defuse (30) = 110
+    // Claim STARE on row 0 -> streak=1 (1x), gold 2x (80) + fuse defuse (30) = 110 -> clears Round 1 quota (50)!
     const c1 = dispatchAction(s, { type: 'CLAIM_AT', coord: { row: 0, col: 0 } }, dict);
     expect(c1.flash!.goldTriggered).toBe(true);
     expect(c1.flash!.fusesDefused).toBe(1);
     expect(c1.flash!.stepScore).toBe(110);
+    expect(c1.flash!.roundCleared).toBe(true);
+    expect(c1.state.challengeRound).toBe(2);
+    expect(c1.state.roundQuota).toBe(100);
+    expect(c1.state.roundShiftsLeft).toBe(DEFAULT_ECONOMY.challengeShiftsPerRound);
     expect(c1.state.streakCount).toBe(1);
 
-    // Immediately claim PLANT on row 1 -> streak=2 (1.5x!), clears Round 1 quota (150)!
+    // Immediately claim PLANT on row 1 -> streak=2 (1.5x -> 84 pts toward Round 2 quota of 100)
     const c2 = dispatchAction(c1.state, { type: 'CLAIM_AT', coord: { row: 1, col: 0 } }, dict);
     expect(c2.flash!.streakMultiplier).toBe(1.5);
-    expect(c2.flash!.roundCleared).toBe(true);
+    expect(c2.flash!.roundCleared).toBe(false);
     expect(c2.state.challengeRound).toBe(2);
-    expect(c2.state.roundShiftsLeft).toBe(DEFAULT_ECONOMY.challengeShiftsPerRound);
+    expect(c2.state.roundScore).toBe(c2.flash!.stepScore);
 
     // Test fuse blast & undo snapshot rollback!
     const blastGold = createEmptyNumberGrid(5);
@@ -168,13 +172,15 @@ describe('Oh! Shift v6 — 6x6 Grid, Blank Wildcard Cross-Tiles & Challenge Mode
     expect(undone.state.fuseTiles[2][2]).toBe(1);
     expect(undone.state.streakCount).toBe(c2.state.streakCount);
 
-    // 3 missed taps trigger Run Over (strikes)
-    let missState = { ...beforeBlast, board, strikesLeft: 3 };
-    missState = dispatchAction(missState, { type: 'CLAIM_AT', coord: { row: 2, col: 0 } }, dict).state;
-    expect(missState.strikesLeft).toBe(2);
-    missState = dispatchAction(missState, { type: 'CLAIM_AT', coord: { row: 2, col: 0 } }, dict).state;
-    expect(missState.strikesLeft).toBe(1);
+    // 5 missed taps trigger Run Over (strikes)
+    let missState = { ...beforeBlast, board, strikesLeft: 5 };
+    for (let expectedLeft = 4; expectedLeft >= 1; expectedLeft--) {
+      missState = dispatchAction(missState, { type: 'CLAIM_AT', coord: { row: 2, col: 0 } }, dict).state;
+      expect(missState.strikesLeft).toBe(expectedLeft);
+      expect(missState.challengeOver).toBe(false);
+    }
     const finalMiss = dispatchAction(missState, { type: 'CLAIM_AT', coord: { row: 2, col: 0 } }, dict);
+    expect(finalMiss.state.strikesLeft).toBe(0);
     expect(finalMiss.state.challengeOver).toBe(true);
     expect(finalMiss.state.challengeEndReason).toBe('strikes');
   });
