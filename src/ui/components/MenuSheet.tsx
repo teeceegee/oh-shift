@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DEFAULT_ECONOMY } from '../../engine';
 import type { GameMode, GameState, GridSize, MinMatchLength } from '../../engine';
 import { decodeSaveCode, encodeSaveCode } from '../../storage/db';
+import { checkForAppUpdate } from '../pwaUpdate';
 import { BottomSheet } from './BottomSheet';
 
 interface MenuSheetProps {
@@ -32,6 +33,24 @@ export function MenuSheet({
   const [importText, setImportText] = useState('');
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<string | null>(null);
+
+  const handleCheckUpdate = async () => {
+    setCheckingUpdate(true);
+    setUpdateStatus('Checking for updates…');
+    const result = await checkForAppUpdate(true);
+    setCheckingUpdate(false);
+    if (result === 'update-found') {
+      setUpdateStatus('New version found — close Menu and tap Update.');
+    } else if (result === 'up-to-date') {
+      setUpdateStatus('You are on the latest version.');
+    } else if (result === 'offline') {
+      setUpdateStatus('Offline — reconnect to check for updates.');
+    } else {
+      setUpdateStatus('Update checks are unavailable in this session.');
+    }
+  };
 
   const handleCopySaveCode = async () => {
     const code = encodeSaveCode(state);
@@ -253,6 +272,36 @@ export function MenuSheet({
           {importError && (
             <div style={{ fontSize: '0.78rem', color: 'var(--accent-warm)', fontWeight: 600 }}>
               {importError}
+            </div>
+          )}
+        </section>
+
+        <section
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            borderTop: '1px solid var(--border-subtle)',
+            paddingTop: '12px',
+          }}
+        >
+          <div className="section-heading">
+            <span>App Updates</span>
+          </div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            Checks automatically when you return to the app or reconnect online.
+          </div>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={checkingUpdate}
+            onClick={() => void handleCheckUpdate()}
+          >
+            {checkingUpdate ? 'Checking…' : 'Check for Updates'}
+          </button>
+          {updateStatus && (
+            <div style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
+              {updateStatus}
             </div>
           )}
         </section>

@@ -1,15 +1,49 @@
+import { useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { checkForAppUpdate, setActiveSwRegistration } from '../pwaUpdate';
+
+const AUTO_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
 /**
  * Non-intrusive deferred Service Worker prompt.
- * Never force-reloads mid-phase — lets the player apply updates when ready.
+ * Checks automatically on foreground return, reconnect, and every 30 minutes while open.
+ * Never force-reloads mid-game — lets the player apply updates when ready.
  */
 export function PwaUpdateBanner() {
   const {
     offlineReady: [offlineReady, setOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    onRegisteredSW(_swUrl, registration) {
+      setActiveSwRegistration(registration ?? null);
+    },
+  });
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void checkForAppUpdate(false);
+      }
+    };
+    const handleOnline = () => {
+      void checkForAppUpdate(true);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('online', handleOnline);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void checkForAppUpdate(false);
+      }
+    }, AUTO_CHECK_INTERVAL_MS);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', handleOnline);
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   if (!offlineReady && !needRefresh) return null;
 
