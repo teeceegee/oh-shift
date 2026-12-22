@@ -11,6 +11,7 @@ export const DEFAULT_ECONOMY: EconomyConfig = {
   multFiveLetter: 8,
   multSixLetter: 12,
   goldMultiplier: 2,
+  jokerMultiplier: 4,
   crossWordBonus: 30,
   dailyShiftLimit: 25,
   // Challenge mode parameters

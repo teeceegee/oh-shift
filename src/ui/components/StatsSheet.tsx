@@ -44,7 +44,7 @@ export function StatsSheet({ state, records, onClose }: StatsSheetProps) {
             }}
           >
             <span>2× Gold: <strong>{state.stats.goldWordsFound}</strong></span>
-            <span>Blanks: <strong>{state.stats.blankWordsFound}</strong></span>
+            <span>Jokers: <strong>{state.stats.blankWordsFound}</strong></span>
             <span>Crosses: <strong>{state.stats.crossWordsFound}</strong></span>
             {state.mode === 'challenge' && (
               <span>Fuses Defused: <strong>{state.stats.fusesDefused}</strong></span>

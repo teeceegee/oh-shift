@@ -234,7 +234,9 @@ export function App() {
 
     const wordsLabel = res.flash.matches.map((m) => m.word).join(' + ');
     const tags = [
-      res.flash.blankResolvedLetter ? `blank="${res.flash.blankResolvedLetter}"` : '',
+      res.flash.blankResolvedLetter
+        ? `🃏 Joker "${res.flash.blankResolvedLetter}" (${DEFAULT_ECONOMY.jokerMultiplier}×)`
+        : '',
       res.flash.goldTriggered ? '🌟 2× Gold' : '',
       res.flash.crossBonus && !res.flash.blankResolvedLetter ? '⚡ Cross' : '',
       res.flash.streakMultiplier > 1 ? `${res.flash.streakMultiplier}× Streak` : '',
@@ -253,7 +255,7 @@ export function App() {
     const sublabel = res.flash.roundCleared
       ? `ROUND ${res.state.challengeRound - 1} CLEAR!`
       : res.flash.blankResolvedLetter
-        ? `🃏 "${res.flash.blankResolvedLetter}"`
+        ? `🃏 ${DEFAULT_ECONOMY.jokerMultiplier}× "${res.flash.blankResolvedLetter}"`
         : res.flash.goldTriggered
           ? '🌟 2× GOLD'
           : res.flash.crossBonus

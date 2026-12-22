@@ -88,9 +88,11 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
           </ul>
         </section>
 
-        {/* Blank Wildcard Tiles */}
+        {/* Joker Tiles */}
         <section style={sectionStyle}>
-          <strong>{TILE_BADGES.blank} Blank Wildcard Tiles</strong>
+          <strong>
+            {TILE_BADGES.blank} Joker Tiles ({DEFAULT_ECONOMY.jokerMultiplier}× Score!)
+          </strong>
           <ul style={listStyle}>
             <li>
               Acts as <strong>any letter A–Z</strong> and is worth <strong>0 tile points</strong>.
@@ -100,8 +102,9 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
               passing through it.
             </li>
             <li>
-              <strong>Tap the blank tile itself</strong> to claim both words (plus the{' '}
-              <strong>+{DEFAULT_ECONOMY.crossWordBonus} pt</strong> Cross-Word bonus).
+              <strong>Tap the joker tile itself</strong> to claim both words plus the{' '}
+              <strong>+{DEFAULT_ECONOMY.crossWordBonus} pt</strong> Cross-Word bonus — and{' '}
+              <strong>quadruple ({DEFAULT_ECONOMY.jokerMultiplier}×)</strong> the total score!
             </li>
           </ul>
         </section>
@@ -162,8 +165,8 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
               in <strong>Menu</strong>.
             </li>
             <li>
-              Normal word claims cannot pass through a <strong>{TILE_BADGES.blank}</strong> blank
-              tile — tap the blank tile itself once both crossing words are lined up.
+              Normal word claims cannot pass through a <strong>{TILE_BADGES.blank}</strong> joker
+              tile — tap the joker tile itself once both crossing words are lined up.
             </li>
             <li>
               Use <strong>Save Code</strong> in <strong>Menu</strong> to back up or transfer your

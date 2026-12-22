@@ -293,7 +293,7 @@ export function dispatchAction(
           return handleMiss(
             state,
             action.coord,
-            `Blank tile needs both a → and ↓ ${state.minMatchLength}+ letter word`,
+            `Joker tile needs both a → and ↓ ${state.minMatchLength}+ letter word`,
             config,
             timestamp,
           );
@@ -349,9 +349,11 @@ export function dispatchAction(
       const crossBonus = matches.length >= 2;
       const goldTriggered = matches.some((m) => m.goldBonus);
 
-      // Streak multiplier applies in Challenge mode
+      // Streak multiplier applies in Challenge mode; Joker quadruples the full cross claim
       const nextStreak = state.mode === 'challenge' ? state.streakCount + 1 : state.streakCount;
       const streakMult = state.mode === 'challenge' ? getStreakMultiplier(nextStreak) : 1;
+      const jokerMult = isBlankTap ? config.jokerMultiplier : 1;
+      const totalMult = streakMult * jokerMult;
 
       let baseSum = crossBonus ? config.crossWordBonus : 0;
       const newRecords: SavedWordRecord[] = [];
@@ -362,7 +364,7 @@ export function dispatchAction(
           id: `c${nextCursor}-${state.savedWords.length + i}-${m.word}`,
           word: m.word,
           axis: m.axis,
-          score: Math.round(m.score * streakMult),
+          score: Math.round(m.score * totalMult),
           crossBonus,
           goldBonus: m.goldBonus,
           blankUsed: isBlankTap,
@@ -371,7 +373,7 @@ export function dispatchAction(
       }
 
       const defuseBonus = fusesDefused * config.challengeFuseDefuseBonus;
-      const stepScore = Math.round(baseSum * streakMult) + defuseBonus;
+      const stepScore = Math.round(baseSum * totalMult) + defuseBonus;
 
       const allSaved = [...newRecords.reverse(), ...state.savedWords];
       const uniqueSet = new Set(allSaved.map((w) => w.word));

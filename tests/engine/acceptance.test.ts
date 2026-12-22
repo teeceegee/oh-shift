@@ -103,8 +103,10 @@ describe('Oh! Shift v6 — 6x6 Grid, Blank Wildcard Cross-Tiles & Challenge Mode
     expect(blankTap.state.stats.blankWordsFound).toBe(1);
     // PLANT without L: P(3)+A(1)+N(1)+T(1) = 6 * 8 = 48
     // SLATE without L: S(1)+A(1)+T(1)+E(1) = 4 * 8 = 32
-    // Cross bonus = 30 -> 110 total!
-    expect(blankTap.flash!.stepScore).toBe(48 + 32 + DEFAULT_ECONOMY.crossWordBonus);
+    // Cross bonus = 30 -> 110 base, quadrupled (4x) by Joker tile -> 440 total!
+    expect(blankTap.flash!.stepScore).toBe(
+      (48 + 32 + DEFAULT_ECONOMY.crossWordBonus) * DEFAULT_ECONOMY.jokerMultiplier,
+    );
 
     // If only one axis forms a word, blank claim must fail!
     const oneAxisBoard = board.map((r) => r.slice());

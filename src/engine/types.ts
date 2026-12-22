@@ -64,6 +64,7 @@ export interface EconomyConfig {
   multFiveLetter: number;
   multSixLetter: number;
   goldMultiplier: number;
+  jokerMultiplier: number;
   crossWordBonus: number;
   dailyShiftLimit: number;
   // Challenge mode parameters

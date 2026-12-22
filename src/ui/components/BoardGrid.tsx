@@ -141,7 +141,7 @@ export function BoardGrid({
           gridTemplateRows: `repeat(${gridSize}, minmax(0, 1fr))`,
         }}
         role="grid"
-        aria-label={`Shift Word ${gridSize} by ${gridSize} letter board. Swipe a row or column to shift it, or tap the first letter of a word (or a blank wildcard tile) to claim it.`}
+        aria-label={`Shift Word ${gridSize} by ${gridSize} letter board. Swipe a row or column to shift it, or tap the first letter of a word (or a joker tile) to claim it.`}
         onPointerUp={handleGridPointerUp}
         onPointerCancel={() => {
           pointerStartRef.current = null;
@@ -246,7 +246,7 @@ export function BoardGrid({
             const ariaLabel = isEmpty
               ? `Cleared tile, Row ${r + 1}, Column ${COL_LABELS[c]}`
               : isWildcard
-                ? `Blank wildcard tile, must cross a horizontal and vertical word, Row ${r + 1}, Column ${COL_LABELS[c]}. Tap to claim both words.`
+                ? `Joker tile, must cross a horizontal and vertical word, Row ${r + 1}, Column ${COL_LABELS[c]}. Tap to claim both words for ${'4×'} points.`
                 : `Letter ${letter} (${pts} ${pts === 1 ? 'point' : 'points'})${
                     isGold ? (goldVal > 0 ? `, 2x Gold expires in ${goldVal} shifts` : ', 2x Gold') : ''
                   }${isFuse ? `, Fuse hazard explodes in ${fuseVal} shifts` : ''}, Row ${r + 1}, Column ${COL_LABELS[c]}. Tap to claim word starting here or swipe to shift.`;
