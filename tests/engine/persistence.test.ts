@@ -56,10 +56,38 @@ describe('Oh! Shift v6 — Persistence, Save Codes & Daily Challenge', () => {
     expect(dispatchAction(state, { type: 'UNDO_SHIFT' }, dict).state.dailyComplete).toBe(true);
     expect(dispatchAction(state, { type: 'RESET_SHIFTS' }, dict).state.dailyComplete).toBe(true);
 
-    const summary = formatDailyShareSummary(state);
+    const withWords = {
+      ...state,
+      stats: { ...state.stats, totalWordsFound: 2, longestWord: 'PLANET', bestSingleClaim: 72 },
+      savedWords: [
+        {
+          id: 'w1',
+          word: 'PLANET',
+          axis: 'horizontal' as const,
+          score: 48,
+          crossBonus: false,
+          goldBonus: false,
+          blankUsed: false,
+          shiftNumber: 1,
+        },
+        {
+          id: 'w2',
+          word: 'QUIZ',
+          axis: 'vertical' as const,
+          score: 72,
+          crossBonus: false,
+          goldBonus: false,
+          blankUsed: false,
+          shiftNumber: 2,
+        },
+      ],
+    };
+    const summary = formatDailyShareSummary(withWords);
     expect(summary).toContain('Shift Word · 2026-12-19');
     expect(summary).not.toContain('Grid Tactician');
     expect(summary).not.toContain('Tile Explorer');
+    expect(summary).not.toContain('Longest:');
+    expect(summary).toContain('Best word: QUIZ (+72)');
     expect(summary).not.toContain('https://teeceegee.github.io/oh-shift/');
     expect(summary).not.toContain('http');
     expect(summary).not.toContain('Play today');

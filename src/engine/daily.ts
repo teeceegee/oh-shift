@@ -116,8 +116,12 @@ export function formatDailyShareSummary(state: GameState): string {
     summaryBits.join(' · '),
   ];
 
-  if (state.stats.longestWord) {
-    lines.push(`Longest: ${state.stats.longestWord}`);
+  const highestWord = state.savedWords.reduce<SavedWordRecord | null>(
+    (best, item) => (!best || item.score > best.score ? item : best),
+    null,
+  );
+  if (highestWord) {
+    lines.push(`Best word: ${highestWord.word} (+${highestWord.score})`);
   }
   if (badges.length > 0) {
     lines.push(badges.join(' · '));
