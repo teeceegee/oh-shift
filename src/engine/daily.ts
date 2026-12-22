@@ -123,6 +123,5 @@ export function formatDailyShareSummary(state: GameState): string {
     lines.push(badges.join(' · '));
   }
 
-  lines.push('', LIVE_GAME_URL);
   return lines.join('\n');
 }

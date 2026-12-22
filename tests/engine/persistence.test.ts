@@ -60,7 +60,8 @@ describe('Oh! Shift v6 — Persistence, Save Codes & Daily Challenge', () => {
     expect(summary).toContain('Shift Word · 2026-12-19');
     expect(summary).not.toContain('Grid Tactician');
     expect(summary).not.toContain('Tile Explorer');
-    expect(summary).toContain('https://teeceegee.github.io/oh-shift/');
+    expect(summary).not.toContain('https://teeceegee.github.io/oh-shift/');
+    expect(summary).not.toContain('http');
     expect(summary).not.toContain('Play today');
   });
 });
