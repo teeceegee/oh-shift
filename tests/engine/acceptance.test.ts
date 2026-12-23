@@ -156,8 +156,9 @@ describe('Oh! Shift v6 — 6x6 Grid, Blank Wildcard Cross-Tiles & Challenge Mode
     expect(c2.state.challengeRound).toBe(2);
     expect(c2.state.roundScore).toBe(c2.flash!.stepScore);
 
-    // Test fuse blast & undo snapshot rollback!
+    // Test fuse blast, gold expiry (never teleports onto another tile), & undo snapshot rollback!
     const blastGold = createEmptyNumberGrid(5);
+    blastGold[1][3] = 1;
     const blastFuse = createEmptyNumberGrid(5);
     blastFuse[2][2] = 1;
     const beforeBlast = { ...c2.state, goldTiles: blastGold, fuseTiles: blastFuse, score: 100 };
@@ -167,12 +168,15 @@ describe('Oh! Shift v6 — 6x6 Grid, Blank Wildcard Cross-Tiles & Challenge Mode
       dict,
     );
     expect(blasted.events.some((e) => e.includes('Fuse blasted'))).toBe(true);
+    expect(blasted.events.some((e) => e.includes('Gold expired'))).toBe(true);
+    expect(blasted.state.goldTiles.flat().every((v) => v === 0)).toBe(true);
     expect(blasted.state.score).toBe(100 - 1 - DEFAULT_ECONOMY.challengeFuseBlastPenalty);
     expect(blasted.state.streakCount).toBe(0);
 
-    // Undo restores score, fuse countdown, and streak!
+    // Undo restores score, gold countdown, fuse countdown, and streak!
     const undone = dispatchAction(blasted.state, { type: 'UNDO_SHIFT' }, dict);
     expect(undone.state.score).toBe(100);
+    expect(undone.state.goldTiles[1][3]).toBe(1);
     expect(undone.state.fuseTiles[2][2]).toBe(1);
     expect(undone.state.streakCount).toBe(c2.state.streakCount);
 

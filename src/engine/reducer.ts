@@ -12,8 +12,7 @@ import {
   SCHEMA_VERSION,
 } from './config';
 import type { CompactDictionary } from './dictionary';
-import { applyBoardAwareReplacements, countNonZero, generateStartingBoard } from './generator';
-import { createPrng } from './prng';
+import { applyBoardAwareReplacements, generateStartingBoard } from './generator';
 import type {
   Coord,
   DispatchResult,
@@ -106,9 +105,6 @@ function tickChallengeTimers(
   board: readonly (readonly string[])[],
   goldGrid: readonly (readonly number[])[],
   fuseGrid: readonly (readonly number[])[],
-  seed: string,
-  shiftNumber: number,
-  config: EconomyConfig,
 ): {
   nextGold: number[][];
   nextFuse: number[][];
@@ -135,23 +131,6 @@ function tickChallengeTimers(
           fuseBlasted = true;
         }
       }
-    }
-  }
-
-  // Keep Challenge mode lively: if gold expired and none remain, spawn a fresh expiring gold
-  if (countNonZero(nextGold) === 0) {
-    const prng = createPrng(`${seed}:respawn-gold:${shiftNumber}`);
-    const candidates: Coord[] = [];
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (board[r][c] && board[r][c] !== BLANK_TILE && nextFuse[r][c] === 0) {
-          candidates.push({ row: r, col: c });
-        }
-      }
-    }
-    if (candidates.length > 0) {
-      const pick = prng.pick(candidates);
-      nextGold[pick.row][pick.col] = config.challengeGoldLifetime;
     }
   }
 
@@ -220,14 +199,7 @@ export function dispatchAction(
           events.push('Streak broken!');
         }
 
-        const ticked = tickChallengeTimers(
-          nextBoard,
-          nextGold,
-          nextFuse,
-          state.seed,
-          nextShiftNumber,
-          config,
-        );
+        const ticked = tickChallengeTimers(nextBoard, nextGold, nextFuse);
         nextGold = ticked.nextGold;
         nextFuse = ticked.nextFuse;
 
