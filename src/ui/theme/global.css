@@ -411,6 +411,10 @@ button:disabled {
   transform: translateY(1px) scale(0.96);
 }
 
+.tile-btn:disabled {
+  pointer-events: none;
+}
+
 .tile-btn--shift-axis {
   background: var(--bg-tile-shift-highlight);
   border-color: var(--accent-gold);

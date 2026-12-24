@@ -416,6 +416,16 @@ export function App() {
     setToast({ text: `Restored saved board (${imported.score} pts)`, tone: 'bonus' });
   };
 
+  const handleReplayDaily = () => {
+    if (state.mode !== 'daily') return;
+    resetAnimation();
+    setDailyFinishedEarly(false);
+    const fresh = createDailyGame(todayKey, dict, 4, 5);
+    setState(fresh);
+    void saveGameState(fresh);
+    setToast(null);
+  };
+
   const handleShareDaily = async () => {
     const summary = formatDailyShareSummary(state);
     try {
@@ -799,6 +809,7 @@ export function App() {
             }
             onShift={handleShift}
             onClaimAt={(coord) => void handleClaimAt(coord)}
+            onBoardTripleTap={state.mode === 'daily' ? handleReplayDaily : undefined}
           />
 
           {/* Compact Status & Multi-Step Undo / Reset Strip */}

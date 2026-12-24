@@ -32,6 +32,7 @@ interface BoardGridProps {
   tilesDisabled?: boolean;
   onShift: (op: ShiftOp) => void;
   onClaimAt: (coord: Coord) => void;
+  onBoardTripleTap?: () => void;
 }
 
 const COL_LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -63,6 +64,7 @@ export function BoardGrid({
   tilesDisabled = false,
   onShift,
   onClaimAt,
+  onBoardTripleTap,
 }: BoardGridProps) {
   const flashIndexMap = new Map<string, number>();
   flashingCoords.forEach((c, idx) => flashIndexMap.set(`${c.row}:${c.col}`, idx));
@@ -72,6 +74,31 @@ export function BoardGrid({
 
   const pointerStartRef = useRef<{ x: number; y: number; row: number; col: number } | null>(null);
   const swipedRef = useRef(false);
+  const boardTapDownRef = useRef<{ x: number; y: number } | null>(null);
+  const tapTimesRef = useRef<number[]>([]);
+
+  const handleWellPointerDown = (e: React.PointerEvent) => {
+    boardTapDownRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handleWellPointerUp = (e: React.PointerEvent) => {
+    const down = boardTapDownRef.current;
+    boardTapDownRef.current = null;
+    if (!onBoardTripleTap || !down) return;
+    const dist = Math.max(Math.abs(e.clientX - down.x), Math.abs(e.clientY - down.y));
+    if (dist >= 24) {
+      tapTimesRef.current = [];
+      return;
+    }
+    const now = Date.now();
+    const recent = [...tapTimesRef.current.filter((t) => now - t < 550), now];
+    if (recent.length >= 3) {
+      tapTimesRef.current = [];
+      onBoardTripleTap();
+    } else {
+      tapTimesRef.current = recent;
+    }
+  };
 
   const handleTilePointerDown = (row: number, col: number, e: React.PointerEvent) => {
     pointerStartRef.current = { x: e.clientX, y: e.clientY, row, col };
@@ -133,7 +160,14 @@ export function BoardGrid({
   };
 
   return (
-    <div className={`board-well ${boardShaking ? 'board-well--blast' : ''}`}>
+    <div
+      className={`board-well ${boardShaking ? 'board-well--blast' : ''}`}
+      onPointerDown={handleWellPointerDown}
+      onPointerUp={handleWellPointerUp}
+      onPointerCancel={() => {
+        boardTapDownRef.current = null;
+      }}
+    >
       <div
         className={`board-grid ${gridSize === 6 ? 'board-grid--six' : ''}`}
         style={{
