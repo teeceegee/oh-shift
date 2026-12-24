@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { getBundledDictionary } from '../../src/data/loadDictionary';
 import {
+  applyBoardAwareReplacements,
   createDailyGame,
   createNewGame,
   DEFAULT_ECONOMY,
   dispatchAction,
+  drawFromDailyBag,
   formatDailyShareSummary,
   getLocalDateKey,
 } from '../../src/engine';
@@ -99,5 +101,62 @@ describe('Oh! Shift v6 — Persistence, Save Codes & Daily Challenge', () => {
     });
     expect(withComboTurn).toContain('Best word: QUIZ (+72)');
     expect(withComboTurn).toContain('Best turn: +360');
+  });
+
+  it('Daily mode uses the exact same pre-shuffled tile, Gold, and Joker sequence regardless of claim order', () => {
+    const seq1 = Array.from({ length: 30 }, (_, i) => drawFromDailyBag('daily-2026-12-24', i + 1));
+    const seq2 = Array.from({ length: 30 }, (_, i) => drawFromDailyBag('daily-2026-12-24', i + 1));
+    expect(seq1).toEqual(seq2);
+
+    // First 25-tile bag has exactly 1 Joker and 2 Gold tiles
+    const bag0 = seq1.slice(0, 25);
+    expect(bag0.filter((e) => e.letter === '*')).toHaveLength(1);
+    expect(bag0.filter((e) => e.gold)).toHaveLength(2);
+
+    // Clearing different board coords at cursor 0 still yields the exact same drawn letters!
+    const d = createDailyGame('2026-12-24', dict, 4, 5);
+    const rA = applyBoardAwareReplacements(
+      d.board,
+      d.goldTiles,
+      d.fuseTiles,
+      [
+        { row: 0, col: 0 },
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 0, col: 3 },
+      ],
+      d.seed,
+      0,
+      5,
+      'daily',
+      false,
+    );
+    const rB = applyBoardAwareReplacements(
+      d.board,
+      d.goldTiles,
+      d.fuseTiles,
+      [
+        { row: 4, col: 1 },
+        { row: 4, col: 2 },
+        { row: 4, col: 3 },
+        { row: 4, col: 4 },
+      ],
+      d.seed,
+      0,
+      5,
+      'daily',
+      false,
+    );
+    expect([
+      rA.boardAfter[0][0],
+      rA.boardAfter[0][1],
+      rA.boardAfter[0][2],
+      rA.boardAfter[0][3],
+    ]).toEqual([
+      rB.boardAfter[4][1],
+      rB.boardAfter[4][2],
+      rB.boardAfter[4][3],
+      rB.boardAfter[4][4],
+    ]);
   });
 });

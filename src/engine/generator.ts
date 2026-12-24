@@ -138,13 +138,68 @@ export function generateStartingBoard(
   return { board, goldTiles, fuseTiles };
 }
 
+const DAILY_BAG_SIZE = 25;
+const DAILY_BAG_VOWELS = ['E', 'E', 'E', 'A', 'A', 'I', 'I', 'O', 'O', 'U'] as const;
+
+interface DailyBagEntry {
+  letter: string;
+  gold: boolean;
+}
+
 /**
- * Board-aware replacement generator:
- * - Keeps vowels strictly inside bounds for 5x5 (8..11) or 6x6 (11..16).
- * - Enforces per-letter caps to prevent rare-letter clumping.
- * - Spawns 2x Gold tiles (permanent in Endless/Daily, expiring countdown in Challenge).
- * - Occasionally spawns a Blank Wildcard tile (`*`, max 1 on board at once).
- * - In Challenge mode, keeps occasional Fuse Hazard tiles active for tension.
+ * Generates a deterministic, balanced 25-tile bag for Daily mode.
+ * Every player receives the exact same sequence of letters, Gold tiles, and Jokers
+ * regardless of which words they clear or in what order.
+ */
+function buildDailyBag(seed: string, bagIndex: number): DailyBagEntry[] {
+  const prng = createPrng(`${seed}:daily-bag-v1:${bagIndex}`);
+  const letters: string[] = [...DAILY_BAG_VOWELS];
+  const counts: Record<string, number> = {};
+  for (const ch of letters) {
+    counts[ch] = (counts[ch] ?? 0) + 1;
+  }
+
+  while (letters.length < DAILY_BAG_SIZE) {
+    const ch = pickFromPool(prng, CONSONANT_WEIGHTS, counts, 5);
+    letters.push(ch);
+    counts[ch] = (counts[ch] ?? 0) + 1;
+  }
+
+  // Fisher-Yates shuffle so letter order is identical for all players
+  for (let i = letters.length - 1; i > 0; i--) {
+    const j = prng.nextInt(i + 1);
+    const tmp = letters[i];
+    letters[i] = letters[j];
+    letters[j] = tmp;
+  }
+
+  // Fixed Joker position (1 per bag, never first 3 draws) & 2 fixed Gold positions
+  const jokerPos = 3 + prng.nextInt(15);
+  const goldPositions = new Set<number>();
+  while (goldPositions.size < 2) {
+    const pos = prng.nextInt(DAILY_BAG_SIZE);
+    if (pos !== jokerPos) goldPositions.add(pos);
+  }
+
+  return letters.map((letter, idx) => ({
+    letter: idx === jokerPos ? BLANK_TILE : letter,
+    gold: goldPositions.has(idx),
+  }));
+}
+
+export function drawFromDailyBag(seed: string, cursor: number): DailyBagEntry {
+  const zeroIdx = Math.max(0, cursor - 1);
+  const bagIndex = Math.floor(zeroIdx / DAILY_BAG_SIZE);
+  const posInBag = zeroIdx % DAILY_BAG_SIZE;
+  return buildDailyBag(seed, bagIndex)[posInBag];
+}
+
+/**
+ * Board-aware replacement generator (with deterministic shared bag for Daily mode):
+ * - Daily mode: draws strictly from a pre-shuffled balanced 25-tile bag so all players
+ *   get the exact same sequence of letters, Gold tiles, and Jokers.
+ * - Endless / Challenge: keeps vowels strictly inside bounds for 5x5 (8..11) or 6x6 (11..16),
+ *   enforces per-letter caps, and spawns specials on freshly flipped replacement tiles.
  */
 export function applyBoardAwareReplacements(
   boardBefore: readonly (readonly string[])[],
@@ -175,6 +230,18 @@ export function applyBoardAwareReplacements(
 
   if (finalSweepNoRespawn) {
     return { boardAfter, goldAfter, fuseAfter, nextCursor: startCursor };
+  }
+
+  if (mode === 'daily') {
+    let cursor = startCursor;
+    for (let i = 0; i < clearedCoords.length; i++) {
+      cursor += 1;
+      const { row, col } = clearedCoords[i];
+      const entry = drawFromDailyBag(seed, cursor);
+      boardAfter[row][col] = entry.letter;
+      goldAfter[row][col] = entry.gold ? -1 : 0;
+    }
+    return { boardAfter, goldAfter, fuseAfter, nextCursor: cursor };
   }
 
   const bounds = getVowelBounds(gridSize);
