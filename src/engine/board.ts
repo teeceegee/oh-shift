@@ -304,3 +304,30 @@ export function collectUniqueCoords(matches: readonly WordMatch[], gridSize: num
   }
   return coords;
 }
+
+/**
+ * Returns true if at least one valid word (or Joker cross-word) can currently be claimed on the board.
+ */
+export function hasAnyClaimableWord(
+  board: readonly (readonly string[])[],
+  dict: CompactDictionary,
+  minMatchLength: MinMatchLength = 4,
+): boolean {
+  const size = board.length;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const ch = board[r][c];
+      if (!ch) continue;
+      if (ch === BLANK_TILE) {
+        if (findBlankMatchesAt(board, { row: r, col: c }, dict, minMatchLength)) {
+          return true;
+        }
+      } else if (
+        findMatchesStartingAt(board, { row: r, col: c }, dict, minMatchLength).length > 0
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}

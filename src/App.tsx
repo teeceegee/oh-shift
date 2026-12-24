@@ -10,6 +10,7 @@ import {
   getDailyRank,
   getLocalDateKey,
   getStreakMultiplier,
+  hasAnyClaimableWord,
   invertShift,
 } from './engine';
 import type {
@@ -94,6 +95,7 @@ export function App() {
   const [statsOpen, setStatsOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
+  const [dailyFinishedEarly, setDailyFinishedEarly] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -334,6 +336,7 @@ export function App() {
 
   const handleSwitchMode = async (mode: GameMode) => {
     resetAnimation();
+    setDailyFinishedEarly(false);
     if (mode === 'daily') {
       const savedDaily = await loadGameState(`daily:${todayKey}`);
       const next = savedDaily ?? createDailyGame(todayKey, dict, 4, 5);
@@ -384,6 +387,7 @@ export function App() {
     customSeed?: string,
   ) => {
     resetAnimation();
+    setDailyFinishedEarly(false);
     const seed = customSeed || makeRandomSeed();
     const fresh = createNewGame({ seed, mode, gridSize, minMatchLength, dict });
     setState(fresh);
@@ -406,6 +410,7 @@ export function App() {
       }
     }
     resetAnimation();
+    setDailyFinishedEarly(false);
     setState(imported);
     persistState(imported);
     setToast({ text: `Restored saved board (${imported.score} pts)`, tone: 'bonus' });
@@ -435,6 +440,16 @@ export function App() {
     state.mode === 'daily'
       ? Math.max(0, DEFAULT_ECONOMY.dailyShiftLimit - state.shiftsMade)
       : null;
+  const hasRemainingDailyWords = useMemo(
+    () =>
+      state.mode === 'daily' &&
+      state.dailyComplete &&
+      hasAnyClaimableWord(state.board, dict, state.minMatchLength),
+    [state.mode, state.dailyComplete, state.board, state.minMatchLength, dict],
+  );
+  const isDailyFinalSweep =
+    state.mode === 'daily' && state.dailyComplete && hasRemainingDailyWords && !dailyFinishedEarly;
+  const isDailyDone = state.mode === 'daily' && state.dailyComplete && !isDailyFinalSweep;
   const streakMult = state.mode === 'challenge' ? getStreakMultiplier(state.streakCount) : 1;
   const quotaPct =
     state.mode === 'challenge'
@@ -462,7 +477,11 @@ export function App() {
             }`}
           >
             {state.mode === 'daily'
-              ? `Daily · ${dailyShiftsLeft} left`
+              ? isDailyFinalSweep
+                ? 'Daily · Final Sweep'
+                : isDailyDone
+                  ? 'Daily · Complete'
+                  : `Daily · ${dailyShiftsLeft} left`
               : state.mode === 'challenge'
                 ? `Challenge · R${state.challengeRound}`
                 : `${state.gridSize}×${state.gridSize} Endless`}
@@ -697,17 +716,39 @@ export function App() {
         </section>
       )}
 
-      {/* Daily Challenge Final Sweep & Share Card */}
-      {state.dailyComplete && (
+      {/* Daily Final Sweep Banner (only while valid words remain on the board) */}
+      {isDailyFinalSweep && (
+        <section className="phase-complete-card" aria-label="Daily final sweep">
+          <div>
+            <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>
+              Last shift played — Final Sweep!
+            </div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+              No more shifts left, but valid words remain on the grid. Claim them before finishing.
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => setDailyFinishedEarly(true)}
+          >
+            Finish &amp; Share
+          </button>
+        </section>
+      )}
+
+      {/* Daily Complete Share Card (shown once no words remain or player finishes early) */}
+      {isDailyDone && (
         <section className="daily-share-card" aria-label="Daily challenge summary">
           <div className="daily-share-top">
             <div>
               <div className="daily-rank-line">
                 <span aria-hidden="true">{getDailyRank(state.score).emoji}</span>
+                <strong>Daily Complete</strong>
                 <span className="daily-rank-score">{state.score} pts</span>
               </div>
               <div className="daily-share-sub">
-                Final Sweep active — tap any remaining words on the grid, then share your card!
+                Board locked — share your result or come back tomorrow!
               </div>
             </div>
             <pre className="daily-mosaic-preview" aria-label="Spoiler-free emoji mosaic preview">
@@ -753,7 +794,9 @@ export function App() {
               (state.mode === 'daily' && state.dailyComplete) ||
               (state.mode === 'challenge' && (state.challengeOver || state.roundShiftsLeft <= 0))
             }
-            tilesDisabled={animating || (state.mode === 'challenge' && state.challengeOver)}
+            tilesDisabled={
+              animating || isDailyDone || (state.mode === 'challenge' && state.challengeOver)
+            }
             onShift={handleShift}
             onClaimAt={(coord) => void handleClaimAt(coord)}
           />

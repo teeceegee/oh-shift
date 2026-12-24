@@ -219,52 +219,64 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
           </ul>
         </section>
 
-        {/* Game Modes */}
+        {/* Game Modes — Clean Card Layout */}
         <section style={sectionStyle}>
           <strong>Game Modes</strong>
-          <ul style={listStyle}>
-            <li>
-              <strong>Endless:</strong> Relaxed play with no shift limit and permanent 2× Gold
-              tiles. Choose <strong>5×5</strong> or <strong>6×6</strong> in <strong>Menu</strong>.
-            </li>
-            <li>
-              <strong>Daily Shift:</strong> Everyone starts with the same <strong>5×5</strong>{' '}
-              grid, the same <strong>balanced replacement tile sequence</strong> (including Gold
-              and Joker order), and <strong>{DEFAULT_ECONOMY.dailyShiftLimit} shifts</strong>. When
-              shifts run out, enter the <strong>Final Sweep</strong> — no new tiles spawn, so clear
-              every remaining word before sharing your score card.
-            </li>
-            <li>
-              <strong>Challenge:</strong> High-stakes rounds with:
-              <ul style={{ margin: '4px 0 0', paddingLeft: '16px' }}>
-                <li>
-                  <strong>Streak Multiplier (1× → 1.5× → 2× → 3×):</strong> Claim a word within{' '}
-                  <strong>{DEFAULT_ECONOMY.challengeStreakWindow} shifts</strong> of the last one.
-                </li>
-                <li>
-                  <strong>Expiring Gold (<code>{TILE_BADGES.gold}N</code>):</strong> Gold tiles
-                  count down each shift and disappear at 0.
-                </li>
-                <li>
-                  <strong>Fuse Hazards (red badge):</strong> Count down each shift. Claim them in a
-                  word to <strong>defuse for +{DEFAULT_ECONOMY.challengeFuseDefuseBonus} pts</strong>,
-                  or suffer a <strong>−{DEFAULT_ECONOMY.challengeFuseBlastPenalty} pt blast</strong>.
-                </li>
-                <li>
-                  <strong>
-                    Round Quotas &amp; {DEFAULT_ECONOMY.challengeMaxStrikes} Strikes:
-                  </strong>{' '}
-                  Reach each round’s target (starting at{' '}
-                  <strong>{DEFAULT_ECONOMY.challengeBaseQuota} pts</strong>, +
-                  {DEFAULT_ECONOMY.challengeQuotaStep} each round) within{' '}
-                  <strong>{DEFAULT_ECONOMY.challengeShiftsPerRound} shifts</strong> (+
-                  {DEFAULT_ECONOMY.challengeShiftsStep} each round; leftover shifts pay{' '}
-                  <strong>+{DEFAULT_ECONOMY.challengeLeftoverShiftBonus} pts each</strong>).{' '}
-                  <strong>{DEFAULT_ECONOMY.challengeMaxStrikes} missed taps</strong> end the run.
-                </li>
-              </ul>
-            </li>
-          </ul>
+          <div className="rules-modes-stack">
+            <div className="rules-mode-card rules-mode-card--daily">
+              <div className="rules-mode-header">
+                <span className="rules-mode-pill rules-mode-pill--daily">Daily Shift</span>
+                <span className="rules-mode-meta">5×5 · {DEFAULT_ECONOMY.dailyShiftLimit} shifts · Once/day</span>
+              </div>
+              <p className="rules-mode-desc">
+                Everyone plays the same starting grid and replacement tile sequence. After shift{' '}
+                {DEFAULT_ECONOMY.dailyShiftLimit}, claim any remaining words on the grid during{' '}
+                <strong>Final Sweep</strong>, then share your score card.
+              </p>
+            </div>
+
+            <div className="rules-mode-card rules-mode-card--endless">
+              <div className="rules-mode-header">
+                <span className="rules-mode-pill rules-mode-pill--endless">Endless</span>
+                <span className="rules-mode-meta">5×5 or 6×6 · Unlimited shifts</span>
+              </div>
+              <p className="rules-mode-desc">
+                Relaxed, open-ended play with permanent 2× Gold tiles and no timer or strike limit.
+              </p>
+            </div>
+
+            <div className="rules-mode-card rules-mode-card--challenge">
+              <div className="rules-mode-header">
+                <span className="rules-mode-pill rules-mode-pill--challenge">Challenge</span>
+                <span className="rules-mode-meta">5×5 or 6×6 · Escalating rounds</span>
+              </div>
+              <div className="rules-challenge-grid">
+                <div className="rules-challenge-item">
+                  <strong>Streak (1× → 3×)</strong>
+                  <span>Claim within {DEFAULT_ECONOMY.challengeStreakWindow} shifts</span>
+                </div>
+                <div className="rules-challenge-item">
+                  <strong>Expiring Gold ({TILE_BADGES.gold}N)</strong>
+                  <span>Counts down &amp; vanishes at 0</span>
+                </div>
+                <div className="rules-challenge-item">
+                  <strong>Fuse Hazards</strong>
+                  <span>+{DEFAULT_ECONOMY.challengeFuseDefuseBonus} defuse · −{DEFAULT_ECONOMY.challengeFuseBlastPenalty} blast</span>
+                </div>
+                <div className="rules-challenge-item">
+                  <strong>Quotas &amp; {DEFAULT_ECONOMY.challengeMaxStrikes} Strikes</strong>
+                  <span>
+                    {DEFAULT_ECONOMY.challengeBaseQuota} pts (+{DEFAULT_ECONOMY.challengeQuotaStep}/rd) ·{' '}
+                    {DEFAULT_ECONOMY.challengeShiftsPerRound} shifts (+{DEFAULT_ECONOMY.challengeShiftsStep}/rd)
+                  </span>
+                </div>
+              </div>
+              <p className="rules-mode-note">
+                Leftover shifts award <strong>+{DEFAULT_ECONOMY.challengeLeftoverShiftBonus} pts</strong> each.{' '}
+                <strong>{DEFAULT_ECONOMY.challengeMaxStrikes} missed taps</strong> end the run.
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* Settings & Tips */}
