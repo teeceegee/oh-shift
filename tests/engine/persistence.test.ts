@@ -88,8 +88,16 @@ describe('Oh! Shift v6 — Persistence, Save Codes & Daily Challenge', () => {
     expect(summary).not.toContain('Tile Explorer');
     expect(summary).not.toContain('Longest:');
     expect(summary).toContain('Best word: QUIZ (+72)');
+    expect(summary).not.toContain('Best turn:');
     expect(summary).not.toContain('https://teeceegee.github.io/oh-shift/');
     expect(summary).not.toContain('http');
     expect(summary).not.toContain('Play today');
+
+    const withComboTurn = formatDailyShareSummary({
+      ...withWords,
+      stats: { ...withWords.stats, bestSingleClaim: 360 },
+    });
+    expect(withComboTurn).toContain('Best word: QUIZ (+72)');
+    expect(withComboTurn).toContain('Best turn: +360');
   });
 });

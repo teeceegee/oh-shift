@@ -95,12 +95,9 @@ export function formatDailyShareSummary(state: GameState): string {
   const rank = getDailyRank(state.score);
   const mosaic = buildDailyEmojiMosaic(state.savedWords);
 
-  const summaryBits: string[] = [
-    `${state.stats.totalWordsFound} ${state.stats.totalWordsFound === 1 ? 'word' : 'words'}`,
-  ];
-  if (state.stats.bestSingleClaim > 0) {
-    summaryBits.push(`Best +${state.stats.bestSingleClaim}`);
-  }
+  const wordCountLabel = `${state.stats.totalWordsFound} ${
+    state.stats.totalWordsFound === 1 ? 'word' : 'words'
+  }`;
 
   const badges: string[] = [];
   if (state.stats.goldWordsFound > 0) badges.push(`${state.stats.goldWordsFound} ${TILE_BADGES.gold}`);
@@ -113,7 +110,7 @@ export function formatDailyShareSummary(state: GameState): string {
     '',
     mosaic,
     '',
-    summaryBits.join(' · '),
+    wordCountLabel,
   ];
 
   const highestWord = state.savedWords.reduce<SavedWordRecord | null>(
@@ -122,6 +119,9 @@ export function formatDailyShareSummary(state: GameState): string {
   );
   if (highestWord) {
     lines.push(`Best word: ${highestWord.word} (+${highestWord.score})`);
+  }
+  if (state.stats.bestSingleClaim > 0 && state.stats.bestSingleClaim !== highestWord?.score) {
+    lines.push(`Best turn: +${state.stats.bestSingleClaim}`);
   }
   if (badges.length > 0) {
     lines.push(badges.join(' · '));
