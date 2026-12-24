@@ -318,7 +318,7 @@ export function dispatchAction(
         config,
       );
 
-      const crossBonus = matches.length >= 2;
+      const crossBonus = !isBlankTap && matches.length >= 2;
       const goldTriggered = matches.some((m) => m.goldBonus);
 
       // Streak multiplier applies in Challenge mode; Joker quadruples the full cross claim
