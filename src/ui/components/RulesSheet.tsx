@@ -212,9 +212,9 @@ export function RulesSheet({ onClose }: RulesSheetProps) {
               passing through it.
             </li>
             <li>
-              <strong>Tap the joker tile itself</strong> to claim both words — no +
-              {DEFAULT_ECONOMY.crossWordBonus} Cross-Word bonus, and the combined word score is{' '}
-              <strong>quadrupled ({DEFAULT_ECONOMY.jokerMultiplier}×)</strong>!
+              <strong>Tap the joker tile itself</strong> to claim both words and{' '}
+              <strong>quadruple ({DEFAULT_ECONOMY.jokerMultiplier}×)</strong> the combined word
+              score.
             </li>
           </ul>
         </section>
